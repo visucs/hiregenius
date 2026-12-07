@@ -12,6 +12,7 @@ import {
 import { logout, selectUser } from '../features/auth/authSlice';
 import useTheme from '../hooks/useTheme';
 import NotificationsDropdown from '../components/Notifications/NotificationsDropdown';
+import DashboardSidebar from '../components/Sidebar/DashboardSidebar';
 
 /* ─── Nav config ─────────────────────────────────────────────── */
 const NAV_ITEMS = [
@@ -674,7 +675,8 @@ const AdminShell = () => {
 
   return (
     <div className="flex h-screen overflow-hidden" style={{ backgroundColor: 'var(--bg-base)' }}>
-      <AdminSidebar
+      <DashboardSidebar
+        role="ADMIN"
         isOpen={sidebarOpen}
         isCollapsed={sidebarCollapsed}
         onClose={() => setSidebarOpen(false)}

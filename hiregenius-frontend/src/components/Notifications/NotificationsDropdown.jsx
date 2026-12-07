@@ -41,7 +41,7 @@ const getNotificationIcon = (type) => {
   }
 };
 
-const NotificationsDropdown = () => {
+const NotificationsDropdown = ({ align = 'right' }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -185,7 +185,7 @@ const NotificationsDropdown = () => {
             transition={{ duration: 0.2 }}
             style={{
               position: 'absolute',
-              right: 0,
+              ...(align === 'left' ? { left: 0 } : { right: 0 }),
               top: 'calc(100% + 10px)',
               width: 'clamp(320px, 90vw, 380px)',
               maxHeight: '480px',

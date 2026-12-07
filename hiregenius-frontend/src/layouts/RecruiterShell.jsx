@@ -12,6 +12,7 @@ import {
 import { logout, selectUser } from '../features/auth/authSlice';
 import useTheme from '../hooks/useTheme';
 import NotificationsDropdown from '../components/Notifications/NotificationsDropdown';
+import DashboardSidebar from '../components/Sidebar/DashboardSidebar';
 
 /* ─── Nav configuration ──────────────────────────────────────── */
 const NAV_GROUPS = [
@@ -679,7 +680,8 @@ const RecruiterShell = () => {
     <div
       style={{ display: 'flex', height: '100vh', overflow: 'hidden', backgroundColor: 'var(--bg-base)' }}
     >
-      <RecruiterSidebar
+      <DashboardSidebar
+        role="RECRUITER"
         isOpen={sidebarOpen}
         isCollapsed={sidebarCollapsed}
         onClose={() => setSidebarOpen(false)}

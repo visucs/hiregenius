@@ -12,6 +12,7 @@ import {
 import { logout, selectUser, selectUserRole } from '../features/auth/authSlice';
 import useTheme from '../hooks/useTheme';
 import NotificationsDropdown from '../components/Notifications/NotificationsDropdown';
+import DashboardSidebar from '../components/Sidebar/DashboardSidebar';
 
 /* ─── Candidate nav groups ───────────────────────────────────── */
 const CANDIDATE_GROUPS = [
@@ -696,11 +697,12 @@ const AppShell = () => {
     return () => mq.removeEventListener('change', h);
   }, []);
 
-  /* Candidate gets the premium dark sidebar + topbar */
+  /* Candidate gets the unified DashboardSidebar + topbar */
   if (role === 'CANDIDATE') {
     return (
       <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', backgroundColor: 'var(--bg-base)' }}>
-        <CandidateSidebar
+        <DashboardSidebar
+          role="CANDIDATE"
           isOpen={sidebarOpen}
           isCollapsed={sidebarCollapsed}
           onClose={() => setSidebarOpen(false)}
