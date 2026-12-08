@@ -392,16 +392,16 @@ const RecruiterTopbar = ({ onMenuToggle }) => {
   const handleLogout = () => { dispatch(logout()); navigate('/'); };
 
   const TB = {
-    bg:         'rgba(14,24,4,0.97)',
-    border:     'rgba(107,138,58,0.18)',
-    inputBg:    'rgba(255,255,255,0.05)',
-    inputBorder:'rgba(107,138,58,0.22)',
-    iconBg:     'rgba(255,255,255,0.06)',
-    iconBorder: 'rgba(107,138,58,0.20)',
-    textPri:    '#e8f5d4',
-    textMuted:  'rgba(163,210,90,0.50)',
-    accent:     '#6B8A3A',
-    accentSoft: 'rgba(107,138,58,0.18)',
+    bg:         'var(--bg-surface)',
+    border:     'var(--border)',
+    inputBg:    'var(--card-row-bg)',
+    inputBorder:'var(--border)',
+    iconBg:     'var(--card-row-bg)',
+    iconBorder: 'var(--border)',
+    textPri:    'var(--text-primary)',
+    textMuted:  'var(--text-muted)',
+    accent:     'var(--secondary)',
+    accentSoft: 'var(--step-active-bg)',
   };
 
   const iconBtnStyle = {
@@ -504,118 +504,8 @@ const RecruiterTopbar = ({ onMenuToggle }) => {
           </div>
         </div>
 
-        {/* Right */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          {/* Theme */}
-          <motion.button
-            whileTap={{ scale: 0.88, rotate: 15 }}
-            onClick={toggleTheme}
-            style={iconBtnStyle}
-            aria-label="Toggle theme"
-            id="rec-topbar-theme"
-            onMouseEnter={e => { e.currentTarget.style.borderColor = TB.accent; e.currentTarget.style.color = TB.textPri; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = TB.iconBorder; e.currentTarget.style.color = TB.textMuted; }}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={theme} initial={{ rotate: -20, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 20, opacity: 0 }} transition={{ duration: 0.2 }}>
-                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-              </motion.div>
-            </AnimatePresence>
-          </motion.button>
-
-          {/* Notifications Dropdown (Phase 4 Live) */}
-          <NotificationsDropdown />
-
-          <div style={{ width: 1, height: 22, background: 'rgba(107,138,58,0.20)', margin: '0 2px' }} />
-
-          {/* User chip */}
-          <div ref={userRef} style={{ position: 'relative' }}>
-            <motion.button
-              whileTap={{ scale: 0.96 }}
-              onClick={() => setShowUser(v => !v)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 9,
-                padding: '5px 10px 5px 5px', borderRadius: 12,
-                background: showUser ? TB.accentSoft : TB.iconBg,
-                border: `1px solid ${showUser ? TB.accent : TB.iconBorder}`,
-                cursor: 'pointer', transition: 'all 0.14s',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = TB.accent; }}
-              onMouseLeave={e => { if (!showUser) e.currentTarget.style.borderColor = TB.iconBorder; }}
-              id="rec-topbar-user"
-            >
-              <div style={{
-                width: 30, height: 30, borderRadius: '50%', flexShrink: 0,
-                background: 'linear-gradient(135deg, #3D5016, #6B8A3A)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: '#fff', fontSize: 11, fontWeight: 800,
-                boxShadow: '0 2px 8px rgba(61,80,22,0.35)',
-              }}>{initials}</div>
-              <div className="hidden md:block" style={{ textAlign: 'left' }}>
-                <p style={{ fontSize: 12, fontWeight: 700, color: TB.textPri, lineHeight: 1, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {user?.name ?? 'Recruiter'}
-                </p>
-                <p style={{ fontSize: 10, color: TB.accent, marginTop: 2, fontWeight: 500 }}>Recruiter</p>
-              </div>
-              <ChevronDown size={13} className="hidden md:block" style={{ color: 'var(--text-muted)', transition: 'transform 0.2s', transform: showUser ? 'rotate(180deg)' : 'rotate(0)' }} />
-            </motion.button>
-
-            <AnimatePresence>
-              {showUser && (
-                <motion.div
-                  initial={{ opacity: 0, y: -6, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0,  scale: 1 }}
-                  exit={{   opacity: 0, y: -6, scale: 0.96 }}
-                  transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                  className="rec-dropdown-responsive"
-                  style={{
-                    position: 'absolute', right: 0, top: 'calc(100% + 10px)',
-                    width: 220, borderRadius: 16, zIndex: 100,
-                    background: '#0f1f05', border: '1px solid rgba(107,138,58,0.22)',
-                    boxShadow: '0 20px 60px rgba(0,0,0,0.55)', overflow: 'hidden',
-                  }}
-                >
-                  {/* User header */}
-                  <div style={{ padding: '14px 14px 12px', background: 'rgba(107,138,58,0.08)', borderBottom: '1px solid rgba(107,138,58,0.14)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'linear-gradient(135deg, #3D5016, #6B8A3A)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 13, fontWeight: 800 }}>{initials}</div>
-                      <div>
-                        <p style={{ fontSize: 13, fontWeight: 700, color: '#e8f5d4' }}>{user?.name}</p>
-                        <p style={{ fontSize: 11, color: 'rgba(163,210,90,0.55)', marginTop: 1 }}>{user?.email ?? 'recruiter@company.com'}</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{ padding: '6px' }}>
-                    {[
-                      { label: 'My Profile',  to: '/recruiter/profile',  icon: UserCircle },
-                      { label: 'Settings',    to: '/recruiter/settings', icon: Settings   },
-                    ].map(({ label, to, icon: Icon }) => (
-                      <NavLink
-                        key={to} to={to} onClick={() => setShowUser(false)}
-                        style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '10px 12px', borderRadius: 10, textDecoration: 'none', fontSize: 13, fontWeight: 500, color: '#e8f5d4', transition: 'background 0.12s' }}
-                        onMouseEnter={e => e.currentTarget.style.background = 'rgba(107,138,58,0.12)'}
-                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-
-                      >
-                        <Icon size={15} style={{ color: 'var(--text-secondary)' }} /> {label}
-                      </NavLink>
-                    ))}
-                    <div style={{ height: 1, background: 'var(--border)', margin: '4px 0' }} />
-                    <button
-                      onClick={handleLogout}
-                      id="rec-topbar-logout"
-                      style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 9, padding: '10px 12px', borderRadius: 10, border: 'none', background: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600, color: '#ef4444', transition: 'background 0.12s' }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'rgba(239,68,68,0.08)'}
-                      onMouseLeave={e => e.currentTarget.style.background = 'none'}
-                    >
-                      <LogOut size={15} /> Sign out
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
+        {/* Right (Theme, Notifications, Profile moved to Sidebar) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }} />
       </header>
 
       {/* Expandable Mobile Search */}
@@ -684,13 +574,13 @@ const RecruiterShell = () => {
         role="RECRUITER"
         isOpen={sidebarOpen}
         isCollapsed={sidebarCollapsed}
+        onOpen={() => setSidebarOpen(true)}
         onClose={() => setSidebarOpen(false)}
         onToggleCollapse={() => setSidebarCollapsed(c => !c)}
       />
 
       {/* Main content column */}
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <RecruiterTopbar onMenuToggle={() => setSidebarOpen(o => !o)} />
         <main style={{ flex: 1, overflowY: 'auto', backgroundColor: 'var(--bg-base)' }}>
           <Outlet />
         </main>

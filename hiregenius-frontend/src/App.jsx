@@ -36,7 +36,10 @@ import InterviewsPage        from './pages/candidate/InterviewsPage';
 import ResumeScorePage       from './pages/candidate/ResumeScorePage';
 import ScanHistoryPage       from './pages/candidate/ScanHistoryPage';
 import CandidateSettingsPage from './pages/candidate/CandidateSettingsPage';
-import CandidateAIRoomPage   from './pages/candidate/CandidateAIRoomPage';
+import CandidateProfilePage   from './pages/candidate/CandidateProfilePage';
+import ResumeBuilderPage      from './pages/candidate/ResumeBuilderPage';
+import CandidateAnalyticsPage from './pages/candidate/CandidateAnalyticsPage';
+import CandidateAIRoomPage    from './pages/candidate/CandidateAIRoomPage';
 
 // ── Recruiter pages ───────────────────────────────────────────────
 import RecruiterDashboardHome        from './pages/recruiter/RecruiterDashboardHome';
@@ -81,6 +84,15 @@ const AnalyticsRedirect = () => {
   if (normalizedRole === 'ADMIN') return <Navigate to="/admin/analytics" replace />;
   if (normalizedRole === 'RECRUITER') return <Navigate to="/recruiter/analytics" replace />;
   return <Navigate to="/products/analytics" replace />;
+};
+
+const ProfileRedirect = () => {
+  const role = useSelector(selectUserRole);
+  const normalizedRole = role ? String(role).toUpperCase() : null;
+  if (normalizedRole === 'ADMIN') return <Navigate to="/admin/profile" replace />;
+  if (normalizedRole === 'RECRUITER') return <Navigate to="/recruiter/profile" replace />;
+  if (normalizedRole === 'CANDIDATE') return <Navigate to="/candidate/profile" replace />;
+  return <Navigate to="/login" replace />;
 };
 
 const App = () => {
@@ -192,8 +204,10 @@ const App = () => {
             <Route path="/candidate/resume-score" element={<ResumeScorePage />} />
             <Route path="/candidate/score"        element={<ResumeScorePage />} />
             <Route path="/candidate/scan-history"  element={<ScanHistoryPage />} />
-            <Route path="/candidate/analytics"     element={<AnalyticsProductPage />} />
-            <Route path="/candidate/settings"     element={<CandidateSettingsPage />} />
+            <Route path="/candidate/analytics"      element={<CandidateAnalyticsPage />} />
+            <Route path="/candidate/profile"        element={<CandidateProfilePage />} />
+            <Route path="/candidate/resume-builder" element={<ResumeBuilderPage />} />
+            <Route path="/candidate/settings"       element={<CandidateSettingsPage />} />
           </Route>
         </Route>
 
@@ -202,6 +216,9 @@ const App = () => {
 
         {/* ── DASHBOARD SHORTCUT (redirects to role dashboard) ────── */}
         <Route path="/dashboard" element={<RoleRedirect><LandingPage /></RoleRedirect>} />
+
+        {/* ── PROFILE SHORTCUT (redirects to role profile) ────────── */}
+        <Route path="/profile" element={<ProfileRedirect />} />
 
         {/* ── 404 ──────────────────────────────────────────────────── */}
         <Route path="*" element={<NotFoundPage />} />

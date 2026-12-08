@@ -51,17 +51,17 @@ function computeHmacSignature({
   queryString = '',
 }) {
   const canonicalQuery = canonicalizeQuery(queryString);
+  const queryWithPrefix = canonicalQuery ? `?${canonicalQuery}` : '';
   const bodyHash = crypto.createHash('sha256').update(bodyString, 'utf8').digest('hex');
-  const parts = [
+  const payload = [
     method.toUpperCase(),
     path,
-    canonicalQuery,
+    queryWithPrefix,
     String(timestamp),
     String(nonce),
     bodyHash,
     String(adminId || ''),
-  ];
-  const payload = parts.join('\n');
+  ].join('');
   return crypto.createHmac('sha256', secret).update(payload, 'utf8').digest('hex');
 }
 
@@ -136,7 +136,9 @@ class AIConfigClientService {
     if (!response.ok) {
       const errorMsg = data.detail || data.message || `AI Service error: ${response.status}`;
       console.warn(`[AIConfigClient] Error response ${response.status} from ${path}: ${errorMsg}`);
-      const err = new ApiError(response.status, errorMsg);
+      // Never forward downstream 401 as a user-session 401 to the browser
+      const status = response.status === 401 ? 502 : response.status;
+      const err = new ApiError(status, errorMsg);
       err.code = data.code || 'AI_SERVICE_ERROR';
       throw err;
     }

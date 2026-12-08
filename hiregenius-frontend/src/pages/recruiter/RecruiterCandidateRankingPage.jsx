@@ -397,32 +397,49 @@ const RecruiterCandidateRankingPage = () => {
               gap: 12,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: '1 1 300px' }}>
-              <Briefcase size={16} color="#10b981" />
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#cbd5e1' }}>Select Target Job:</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 280px', minWidth: 0, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                <Briefcase size={16} color="#10b981" />
+                <span style={{ fontSize: 13, fontWeight: 600, color: '#cbd5e1', whiteSpace: 'nowrap' }}>Select Target Job:</span>
+              </div>
               <select
-                disabled={loadingJobs}
+                disabled={loadingJobs || jobs.length === 0}
                 value={selectedJobId}
                 onChange={(e) => setSelectedJobId(e.target.value)}
+                aria-label="Select Target Job"
                 style={{
-                  flex: 1,
+                  flex: '1 1 220px',
+                  minWidth: 0,
+                  width: '100%',
                   maxWidth: 420,
+                  minHeight: 40,
                   background: '#0f172a',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
-                  color: '#fff',
+                  border: '1px solid rgba(255, 255, 255, 0.20)',
+                  color: '#f8fafc',
+                  colorScheme: 'dark',
                   fontSize: 13,
                   fontWeight: 600,
                   borderRadius: 8,
-                  padding: '7px 12px',
+                  padding: '8px 12px',
                   outline: 'none',
-                  cursor: 'pointer',
+                  cursor: loadingJobs || jobs.length === 0 ? 'not-allowed' : 'pointer',
                 }}
               >
-                {jobs.map((job) => (
-                  <option key={job.id} value={job.id}>
-                    {job.title} — {job.company || 'TechCorp'} ({job.status || 'OPEN'})
+                {loadingJobs ? (
+                  <option value="" style={{ background: '#0f172a', color: '#94a3b8' }}>
+                    Loading jobs...
                   </option>
-                ))}
+                ) : jobs.length === 0 ? (
+                  <option value="" style={{ background: '#0f172a', color: '#94a3b8' }}>
+                    No jobs found — post a job first
+                  </option>
+                ) : (
+                  jobs.map((job) => (
+                    <option key={job.id} value={job.id} style={{ background: '#0f172a', color: '#f8fafc' }}>
+                      {job.title} — {job.company || 'TechCorp'} ({job.status || 'OPEN'})
+                    </option>
+                  ))
+                )}
               </select>
             </div>
 
@@ -723,21 +740,23 @@ const RecruiterCandidateRankingPage = () => {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sort candidates"
                 style={{
                   background: '#0f172a',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  border: '1px solid rgba(255, 255, 255, 0.15)',
                   borderRadius: 6,
                   padding: '5px 10px',
-                  color: '#cbd5e1',
+                  color: '#f8fafc',
+                  colorScheme: 'dark',
                   fontSize: 11,
                   fontWeight: 600,
                   outline: 'none',
                   cursor: 'pointer',
                 }}
               >
-                <option value="RANK">Sort: Rank Position</option>
-                <option value="SCORE_DESC">Sort: Score Descending</option>
-                <option value="EXPERIENCE_DESC">Sort: Years Experience</option>
+                <option value="RANK" style={{ background: '#0f172a', color: '#f8fafc' }}>Sort: Rank Position</option>
+                <option value="SCORE_DESC" style={{ background: '#0f172a', color: '#f8fafc' }}>Sort: Score Descending</option>
+                <option value="EXPERIENCE_DESC" style={{ background: '#0f172a', color: '#f8fafc' }}>Sort: Years Experience</option>
               </select>
             </div>
           </div>

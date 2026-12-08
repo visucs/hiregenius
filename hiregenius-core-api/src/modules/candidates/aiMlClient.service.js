@@ -57,7 +57,7 @@ class AiMlClientService {
     const fileBlob = new Blob([fileBuffer], { type: mimetype || 'application/pdf' });
     formData.append('file', fileBlob, originalFilename || 'resume.pdf');
 
-    const timeoutMs = env.AI_ML_SERVICE_TIMEOUT_MS || 65000;
+    const timeoutMs = Math.min(env.AI_ML_SERVICE_TIMEOUT_MS || 12000, 12000);
     const response = await fetch(targetUrl, {
       method: 'POST',
       headers: {

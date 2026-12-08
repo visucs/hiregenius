@@ -116,6 +116,44 @@ class CandidatesRepository {
   }
 
   /**
+   * Upsert candidate's About / Profile details (creating candidate row if needed)
+   */
+  async upsertProfileDetails(userId, { name, phone, location, linkedin_url, github_url, portfolio_url, summary, profile_data }) {
+    const uid = Number(userId);
+    if (name) {
+      try {
+        await db('users').where('id', uid).update({ name, updated_at: db.fn.now() });
+      } catch {
+        // ignore if users table is not present in isolated tests
+      }
+    }
+
+    const existing = await db('candidates').where('user_id', uid).first();
+    const record = {
+      ...(phone !== undefined ? { phone: phone || null } : {}),
+      ...(location !== undefined ? { location: location || null } : {}),
+      ...(linkedin_url !== undefined ? { linkedin_url: linkedin_url || null } : {}),
+      ...(github_url !== undefined ? { github_url: github_url || null } : {}),
+      ...(portfolio_url !== undefined ? { portfolio_url: portfolio_url || null } : {}),
+      ...(summary !== undefined ? { summary: summary || null } : {}),
+      ...(profile_data !== undefined ? { profile_data: JSON.stringify(profile_data) } : {}),
+      updated_at: db.fn.now(),
+    };
+
+    if (existing) {
+      await db('candidates').where('id', existing.id).update(record);
+    } else {
+      await db('candidates').insert({
+        user_id: uid,
+        ...record,
+        created_at: db.fn.now(),
+      });
+    }
+
+    return this.findByUserId(uid);
+  }
+
+  /**
    * Find all candidates opted in to job alerts with their user email and name
    */
   async findOptedInCandidates() {

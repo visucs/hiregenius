@@ -170,9 +170,10 @@ export default function AdminApiKeysPage() {
         adminService.getAIConfigHistory(20).catch(() => ({ data: { history: [] } })),
       ]);
 
-      const cfg = configRes.data || {};
+      const cfg = configRes?.data?.data || configRes?.data || {};
       setConfigData(cfg);
-      setHistoryList(historyRes.data?.history || []);
+      const rawHist = historyRes?.data?.data?.history || historyRes?.data?.history || [];
+      setHistoryList(Array.isArray(rawHist) ? rawHist : []);
 
       // Initialize task assignments from current active configuration
       const currentTasks = cfg.effective_config?.tasks || {};
@@ -374,11 +375,20 @@ export default function AdminApiKeysPage() {
     );
   }
 
-  const catalog = configData?.catalog || [
+  const defaultCatalog = [
     { model_id: 'gemini-2.5-flash', display_name: 'Gemini 2.5 Flash (Recommended)' },
     { model_id: 'gemini-2.0-flash', display_name: 'Gemini 2.0 Flash' },
     { model_id: 'gemini-1.5-flash', display_name: 'Gemini 1.5 Flash' },
   ];
+  const rawCatalog = configData?.catalog;
+  const catalog = Array.isArray(rawCatalog)
+    ? rawCatalog
+    : Array.isArray(rawCatalog?.gemini)
+    ? rawCatalog.gemini
+    : Array.isArray(rawCatalog?.models)
+    ? rawCatalog.models
+    : defaultCatalog;
+  const safeHistoryList = Array.isArray(historyList) ? historyList : [];
 
   const geminiCred = configData?.credentials_summary?.gemini || {
     status: 'ENV_DEFAULT',
@@ -1144,13 +1154,13 @@ export default function AdminApiKeysPage() {
           stripe="linear-gradient(90deg, #818cf8, #a78bfa, #f472b6)"
           delay={0.15}
         >
-          {historyList.length === 0 ? (
+          {safeHistoryList.length === 0 ? (
             <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>
               No previous configuration versions found in registry.
             </p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {historyList.map((ver) => {
+              {safeHistoryList.map((ver) => {
                 const isCurrent = ver.version === activeVersion;
                 return (
                   <div

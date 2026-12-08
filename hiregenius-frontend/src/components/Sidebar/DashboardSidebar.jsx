@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -26,14 +26,13 @@ import {
   Moon,
   LogOut,
   X,
-  PanelLeftClose,
-  PanelLeftOpen,
   Sparkles,
   Check,
 } from 'lucide-react';
 import { logout, selectUser } from '../../features/auth/authSlice';
 import useTheme from '../../hooks/useTheme';
 import NotificationsDropdown from '../Notifications/NotificationsDropdown';
+import atsService from '../../services/atsService';
 
 /* ─── Role-based navigation & score configuration ────────────── */
 const ROLE_CONFIG = {
@@ -45,15 +44,17 @@ const ROLE_CONFIG = {
       { to: '/candidate/analytics',    label: 'Analytics',     icon: BarChart3 },
       { to: '/candidate/applications', label: 'Applications',  icon: FileText },
       { to: '/candidate/interviews',   label: 'My Interviews', icon: MessageSquare },
-      { to: '/candidate/resume-score', label: 'Resume Score',  icon: Target },
-      { to: '/candidate/scan-history', label: 'Scan History',  icon: History },
+      { to: '/candidate/resume-score',   label: 'Resume Score',   icon: Target },
+      { to: '/candidate/resume-builder', label: 'Resume Builder', icon: FileText },
+      { to: '/candidate/scan-history',   label: 'Scan History',   icon: History },
     ],
     bottomItems: [
       { to: '/candidate/interviews',   label: 'AI Practice',   icon: Bot },
-      { to: '/candidate/settings',     label: 'Profile',       icon: UserCircle },
+      { to: '/candidate/profile',      label: 'Profile',       icon: UserCircle },
+      { to: '/candidate/settings',     label: 'Settings',      icon: Settings },
     ],
     scoreCard: {
-      title: 'EMPLOYABILITY SCORE',
+      title: 'ATS SCORE',
       max: 100,
       defaultValue: 0,
       to: '/candidate/resume-score',
@@ -91,7 +92,6 @@ const ROLE_CONFIG = {
       { to: '/admin/users',     label: 'User Management',    icon: Users },
       { to: '/admin/analytics', label: 'Platform Analytics', icon: BarChart3 },
       { to: '/admin/api-keys',  label: 'AI Provider Keys',   icon: Key },
-      { to: '/admin/settings',  label: 'System Settings',    icon: Settings },
     ],
     bottomItems: [
       { to: '/admin/profile',  label: 'Profile',  icon: UserCircle },
@@ -140,7 +140,7 @@ const CircularScoreRing = ({ value = 0, max = 100, isDark }) => {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke={clamped > 0 ? '#2563EB' : (isDark ? 'rgba(255,255,255,0.18)' : '#D1D5DB')}
+          stroke={clamped > 0 ? (isDark ? '#84CC16' : '#3D5016') : (isDark ? 'rgba(107,138,58,0.22)' : 'rgba(61,80,22,0.16)')}
           strokeWidth={stroke}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
@@ -174,9 +174,8 @@ const CircularScoreRing = ({ value = 0, max = 100, isDark }) => {
 const DashboardSidebar = ({
   role = 'CANDIDATE',
   isOpen = false,
-  isCollapsed = false,
+  onOpen,
   onClose,
-  onToggleCollapse,
   scoreValue,
 }) => {
   const dispatch = useDispatch();
@@ -185,52 +184,94 @@ const DashboardSidebar = ({
   const user = useSelector(selectUser);
   const { theme, setTheme } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
+  const [isHovered, setIsHovered] = useState(false);
+  const [liveAtsScore, setLiveAtsScore] = useState(null);
+  const desktopCollapsed = !isHovered;
 
   const isDark = theme === 'dark';
   const normalizedRole = String(role || 'CANDIDATE').toUpperCase();
   const config = ROLE_CONFIG[normalizedRole] || ROLE_CONFIG.CANDIDATE;
-  const initials = getInitials(user?.name);
-  const displayName = user?.name || config.portalLabel;
-  const displayEmail = user?.email || `${config.portalLabel.toLowerCase()}@hiregenius.ai`;
+
+  useEffect(() => {
+    if (normalizedRole !== 'CANDIDATE' || !user) return;
+    let cancelled = false;
+    atsService
+      .getMyScans({ page: 1, limit: 1 })
+      .then((res) => {
+        if (cancelled) return;
+        const latest = res?.data?.scans?.[0];
+        if (latest) {
+          const raw = Number(latest.overall_score ?? latest.result?.overallScore ?? 0);
+          if (!Number.isNaN(raw)) {
+            setLiveAtsScore(Math.round(raw));
+          }
+        }
+      })
+      .catch(() => {
+        // Keep fallback score silently if scan history is unavailable
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [normalizedRole, user, location.pathname]);
+
+  const initials = getInitials(
+    user?.fullName || user?.displayName || user?.name || user?.email?.split('@')[0]
+  );
+  const displayName =
+    user?.fullName ||
+    user?.displayName ||
+    user?.name ||
+    (user?.email ? user.email.split('@')[0] : config.portalLabel);
+  const displayEmail = user?.email || user?.userEmail || '';
+  const avatarPhoto = user?.photoURL || user?.avatarUrl || user?.picture || null;
 
   const resolvedScore =
     scoreValue ??
-    user?.employabilityScore ??
+    (normalizedRole === 'CANDIDATE' ? liveAtsScore : null) ??
     user?.atsScore ??
+    user?.overall_score ??
+    user?.employabilityScore ??
     config.scoreCard.defaultValue;
 
   const palette = isDark
     ? {
-        bg: '#111610',
-        border: 'rgba(107, 138, 58, 0.20)',
-        textPrimary: '#F3F4F6',
-        textSecondary: '#D1D5DB',
-        textMuted: '#9CA3AF',
-        searchBg: 'rgba(255, 255, 255, 0.06)',
-        hoverBg: 'rgba(255, 255, 255, 0.06)',
-        activeBg: 'rgba(59, 130, 246, 0.16)',
-        activeText: '#60A5FA',
-        cardBg: 'rgba(255, 255, 255, 0.03)',
+        bg: 'rgba(18, 22, 10, 0.78)',
+        border: 'rgba(255, 255, 255, 0.12)',
+        textPrimary: 'var(--text-primary)',
+        textSecondary: 'var(--text-secondary)',
+        textMuted: 'var(--text-muted)',
+        searchBg: 'rgba(255, 255, 255, 0.07)',
+        hoverBg: 'rgba(255, 255, 255, 0.07)',
+        activeBg: 'linear-gradient(180deg, rgba(163, 230, 53, 0.22) 0%, rgba(107, 138, 58, 0.13) 100%)',
+        activeBorder: '1px solid rgba(163, 230, 53, 0.28)',
+        activeShadow: '0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22)',
+        activeText: '#A3E635',
+        accent: '#6B8A3A',
+        cardBg: 'rgba(255, 255, 255, 0.05)',
         pillBg: 'rgba(255, 255, 255, 0.05)',
-        pillActiveBg: '#1F2937',
-        pillActiveText: '#F9FAFB',
-        avatarBg: '#2563EB',
+        pillActiveBg: 'rgba(255, 255, 255, 0.14)',
+        pillActiveText: 'var(--text-primary)',
+        avatarBg: 'linear-gradient(135deg, var(--gradient-start), var(--gradient-end))',
       }
     : {
-        bg: '#FFFFFF',
-        border: '#E5E7EB',
-        textPrimary: '#111827',
-        textSecondary: '#374151',
-        textMuted: '#6B7280',
-        searchBg: '#F3F4F6',
-        hoverBg: '#F3F4F6',
-        activeBg: '#EBF2FA',
-        activeText: '#2563EB',
-        cardBg: '#FFFFFF',
-        pillBg: '#F9FAFB',
-        pillActiveBg: '#FFFFFF',
-        pillActiveText: '#111827',
-        avatarBg: '#2563EB',
+        bg: 'rgba(255, 255, 255, 0.78)',
+        border: 'rgba(61, 80, 22, 0.12)',
+        textPrimary: 'var(--text-primary)',
+        textSecondary: 'var(--text-secondary)',
+        textMuted: 'var(--text-muted)',
+        searchBg: 'rgba(61, 80, 22, 0.06)',
+        hoverBg: 'rgba(61, 80, 22, 0.05)',
+        activeBg: 'linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 242, 223, 0.88) 100%)',
+        activeBorder: '1px solid rgba(61, 80, 22, 0.16)',
+        activeShadow: '0 6px 18px rgba(61, 80, 22, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1)',
+        activeText: 'var(--primary)',
+        accent: 'var(--primary)',
+        cardBg: 'rgba(255, 255, 255, 0.72)',
+        pillBg: 'rgba(61, 80, 22, 0.05)',
+        pillActiveBg: 'rgba(255, 255, 255, 0.95)',
+        pillActiveText: 'var(--text-primary)',
+        avatarBg: 'linear-gradient(135deg, var(--gradient-start), var(--gradient-end))',
       };
 
   const filteredMenuItems = useMemo(() => {
@@ -291,13 +332,17 @@ const DashboardSidebar = ({
         justifyContent: collapsed ? 'center' : 'flex-start',
         gap: collapsed ? 0 : 12,
         padding: collapsed ? '10px 0' : '9px 12px',
-        borderRadius: 10,
+        borderRadius: 12,
         fontSize: 13.5,
-        fontWeight: isActive ? 600 : 500,
+        fontWeight: isActive ? 700 : 500,
         textDecoration: 'none',
         cursor: 'pointer',
-        transition: 'background 0.15s ease, color 0.15s ease',
+        transition: 'all 0.18s ease',
         background: isActive ? palette.activeBg : 'transparent',
+        border: isActive ? palette.activeBorder : '1px solid transparent',
+        boxShadow: isActive ? palette.activeShadow : 'none',
+        backdropFilter: isActive ? 'blur(14px) saturate(180%)' : 'none',
+        WebkitBackdropFilter: isActive ? 'blur(14px) saturate(180%)' : 'none',
         color: isActive ? palette.activeText : palette.textSecondary,
       })}
       onMouseEnter={(e) => {
@@ -338,7 +383,7 @@ const DashboardSidebar = ({
           display: 'flex',
           flexDirection: 'column',
           height: '100%',
-          background: palette.bg,
+          background: 'transparent',
           color: palette.textPrimary,
           overflow: 'hidden',
         }}
@@ -367,11 +412,11 @@ const DashboardSidebar = ({
                 height: 30,
                 borderRadius: 8,
                 flexShrink: 0,
-                background: 'linear-gradient(135deg, #2563EB, #1D4ED8)',
+                background: 'linear-gradient(135deg, var(--gradient-start), var(--gradient-end))',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 2px 8px rgba(37,99,235,0.28)',
+                boxShadow: '0 2px 8px rgba(61,80,22,0.28)',
               }}
             >
               <Sparkles size={15} color="#fff" strokeWidth={2.2} />
@@ -379,7 +424,17 @@ const DashboardSidebar = ({
             {!collapsed && (
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 15, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1, color: palette.textPrimary }}>
-                  HireGenius <span style={{ color: '#2563EB' }}>AI</span>
+                  HireGenius{' '}
+                  <span
+                    style={{
+                      background: 'linear-gradient(135deg, var(--gradient-start), var(--gradient-end))',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      backgroundClip: 'text',
+                    }}
+                  >
+                    AI
+                  </span>
                 </div>
                 <div style={{ fontSize: 10, fontWeight: 600, color: palette.textMuted, letterSpacing: '0.04em', textTransform: 'uppercase', marginTop: 1 }}>
                   {config.portalLabel}
@@ -388,7 +443,7 @@ const DashboardSidebar = ({
             )}
           </div>
 
-          {isMobile ? (
+          {isMobile && (
             <button
               onClick={onClose}
               aria-label="Close sidebar"
@@ -408,34 +463,11 @@ const DashboardSidebar = ({
             >
               <X size={17} />
             </button>
-          ) : (
-            !collapsed && onToggleCollapse && (
-              <button
-                onClick={onToggleCollapse}
-                title="Collapse sidebar"
-                aria-label="Collapse sidebar"
-                id="sidebar-collapse-btn"
-                style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: 8,
-                  border: 'none',
-                  background: 'transparent',
-                  color: palette.textMuted,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                }}
-              >
-                <PanelLeftClose size={16} />
-              </button>
-            )
           )}
         </div>
 
         {/* ── 2. Notification Bell + Search Bar Row ────────────── */}
-        {!collapsed ? (
+        {!collapsed && (
           <div
             style={{
               display: 'flex',
@@ -481,36 +513,11 @@ const DashboardSidebar = ({
                   outline: 'none',
                   transition: 'border-color 0.15s',
                 }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = '#2563EB'; }}
+                onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--secondary)'; }}
                 onBlur={(e) => { e.currentTarget.style.borderColor = 'transparent'; }}
               />
             </div>
           </div>
-        ) : (
-          onToggleCollapse && (
-            <div style={{ display: 'flex', justifyContent: 'center', padding: '4px 0 10px', flexShrink: 0 }}>
-              <button
-                onClick={onToggleCollapse}
-                title="Expand sidebar"
-                aria-label="Expand sidebar"
-                id="sidebar-expand-btn"
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 8,
-                  border: `1px solid ${palette.border}`,
-                  background: 'transparent',
-                  color: palette.textMuted,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                }}
-              >
-                <PanelLeftOpen size={16} />
-              </button>
-            </div>
-          )
         )}
 
         {/* ── 3. Quick Action Row (like "Scan QR Code") ────────── */}
@@ -539,18 +546,19 @@ const DashboardSidebar = ({
             onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
           >
             <QuickIcon size={18} strokeWidth={1.85} style={{ flexShrink: 0, color: palette.textSecondary }} />
-            {!collapsed && <span>{config.quickAction.label}</span>}
+            {!collapsed && <span style={{ whiteSpace: 'nowrap' }}>{config.quickAction.label}</span>}
           </button>
         </div>
 
         {/* ── 4. Scrollable MENU + Bottom Utility Links ────────── */}
         <nav
           aria-label="Sidebar navigation"
+          className="no-scrollbar"
           style={{
             flex: 1,
             overflowY: 'auto',
             padding: collapsed ? '4px 10px' : '4px 16px',
-            scrollbarWidth: 'thin',
+            scrollbarWidth: 'none',
           }}
         >
           {!collapsed && (
@@ -617,7 +625,7 @@ const DashboardSidebar = ({
                 cursor: 'pointer',
                 transition: 'border-color 0.15s ease',
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#2563EB'; }}
+              onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--secondary)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.borderColor = palette.border; }}
             >
               <CircularScoreRing value={resolvedScore} max={config.scoreCard.max} isDark={isDark} />
@@ -752,9 +760,14 @@ const DashboardSidebar = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  overflow: 'hidden',
                 }}
               >
-                {initials}
+                {avatarPhoto ? (
+                  <img src={avatarPhoto} alt={displayName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  initials
+                )}
               </div>
               <button
                 onClick={handleLogout}
@@ -798,9 +811,14 @@ const DashboardSidebar = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  overflow: 'hidden',
                 }}
               >
-                {initials}
+                {avatarPhoto ? (
+                  <img src={avatarPhoto} alt={displayName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  initials
+                )}
               </div>
 
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -887,6 +905,35 @@ const DashboardSidebar = ({
 
   return (
     <>
+      {/* Mobile floating Apple-glass menu trigger (only on < md when drawer is closed) */}
+      {!isOpen && onOpen && (
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label="Open navigation menu"
+          id="sidebar-mobile-open-btn"
+          className="md:hidden fixed z-40 flex items-center gap-2"
+          style={{
+            bottom: 'max(18px, env(safe-area-inset-bottom))',
+            right: 18,
+            padding: '11px 16px',
+            borderRadius: 999,
+            background: palette.bg,
+            border: `1px solid ${palette.border}`,
+            backdropFilter: 'blur(24px) saturate(185%)',
+            WebkitBackdropFilter: 'blur(24px) saturate(185%)',
+            boxShadow: '0 8px 28px rgba(0, 0, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
+            color: palette.textPrimary,
+            fontSize: 13,
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--primary)' }} />
+          Menu
+        </button>
+      )}
+
       {/* Mobile backdrop */}
       <AnimatePresence>
         {isOpen && (
@@ -901,19 +948,29 @@ const DashboardSidebar = ({
         )}
       </AnimatePresence>
 
-      {/* Desktop sidebar */}
+      {/* Desktop rail spacer so main content stays stable while sidebar slides out on hover */}
+      <div className="hidden md:block flex-shrink-0" style={{ width: 68 }} aria-hidden="true" />
+
+      {/* Desktop sidebar — collapsed rail by default, glides out on hover */}
       <motion.aside
         initial={false}
-        animate={{ width: isCollapsed ? 68 : 260 }}
+        animate={{ width: desktopCollapsed ? 68 : 260 }}
         transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
-        className="hidden md:flex flex-col flex-shrink-0 h-screen sticky top-0 z-40"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        className="hidden md:flex flex-col fixed left-0 top-0 h-screen z-45"
         style={{
           borderRight: `1px solid ${palette.border}`,
           background: palette.bg,
+          backdropFilter: 'blur(28px) saturate(190%)',
+          WebkitBackdropFilter: 'blur(28px) saturate(190%)',
+          boxShadow: desktopCollapsed
+            ? 'inset -1px 0 0 rgba(255,255,255,0.18)'
+            : '10px 0 36px rgba(0, 0, 0, 0.14), inset -1px 0 0 rgba(255,255,255,0.22)',
         }}
         aria-label={`${config.portalLabel} navigation`}
       >
-        {renderContent(isCollapsed, false)}
+        {renderContent(desktopCollapsed, false)}
       </motion.aside>
 
       {/* Mobile drawer */}
@@ -928,6 +985,8 @@ const DashboardSidebar = ({
             style={{
               borderRight: `1px solid ${palette.border}`,
               background: palette.bg,
+              backdropFilter: 'blur(28px) saturate(190%)',
+              WebkitBackdropFilter: 'blur(28px) saturate(190%)',
               boxShadow: '8px 0 32px rgba(0,0,0,0.18)',
             }}
           >

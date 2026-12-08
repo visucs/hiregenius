@@ -403,6 +403,96 @@ class CandidatesService {
     // 2. Fallback to legacy Mongo storage via aiMlClient
     return aiMlClient.getCandidateAts(candidate.id, jobId);
   }
+
+  /**
+   * Format candidate row + profile_data JSON into a clean profile response.
+   */
+  _formatProfileDetails(candidate, fallbackUser = null) {
+    let extra = {};
+    if (candidate?.profile_data) {
+      try {
+        extra = typeof candidate.profile_data === 'string'
+          ? JSON.parse(candidate.profile_data)
+          : candidate.profile_data;
+      } catch {
+        extra = {};
+      }
+    }
+
+    return {
+      name: candidate?.candidate_name || fallbackUser?.name || '',
+      email: candidate?.candidate_email || fallbackUser?.email || '',
+      phone: candidate?.phone || '',
+      location: candidate?.location || '',
+      linkedin: candidate?.linkedin_url || '',
+      github: candidate?.github_url || '',
+      portfolio: candidate?.portfolio_url || '',
+      summary: candidate?.summary || '',
+      skills: Array.isArray(extra.skills) ? extra.skills : [],
+      languages: Array.isArray(extra.languages) ? extra.languages : [],
+      hobbies: Array.isArray(extra.hobbies) ? extra.hobbies : [],
+      resume_title: extra.resume_title || '',
+      resume_design: extra.resume_design && typeof extra.resume_design === 'object' ? extra.resume_design : null,
+      education: Array.isArray(extra.education) ? extra.education : [],
+      projects: Array.isArray(extra.projects) ? extra.projects : [],
+      experience: Array.isArray(extra.experience) ? extra.experience : [],
+      certificates: Array.isArray(extra.certificates) ? extra.certificates : [],
+      resumes: Array.isArray(extra.resumes) ? extra.resumes : [],
+      resume_original_name: candidate?.resume_original_name || null,
+    };
+  }
+
+  /**
+   * Get authenticated candidate's About / Profile details (never 404s if resume not uploaded yet).
+   */
+  async getProfileDetails(userId) {
+    const candidate = await candidatesRepository.findByUserId(userId);
+    if (candidate) {
+      return this._formatProfileDetails(candidate);
+    }
+
+    let user = null;
+    try {
+      user = await db('users').where('id', Number(userId)).first('name', 'email');
+    } catch {
+      // ignore if users table is absent in isolated tests
+    }
+    return this._formatProfileDetails(null, user);
+  }
+
+  /**
+   * Update authenticated candidate's About / Profile details in backend DB.
+   */
+  async updateProfileDetails(userId, payload = {}) {
+    const existing = await candidatesRepository.findByUserId(userId);
+    const current = this._formatProfileDetails(existing);
+
+    const profileData = {
+      skills: payload.skills !== undefined ? payload.skills : current.skills,
+      languages: payload.languages !== undefined ? payload.languages : current.languages,
+      hobbies: payload.hobbies !== undefined ? payload.hobbies : current.hobbies,
+      resume_title: payload.resume_title !== undefined ? payload.resume_title : current.resume_title,
+      resume_design: payload.resume_design !== undefined ? payload.resume_design : current.resume_design,
+      education: payload.education !== undefined ? payload.education : current.education,
+      projects: payload.projects !== undefined ? payload.projects : current.projects,
+      experience: payload.experience !== undefined ? payload.experience : current.experience,
+      certificates: payload.certificates !== undefined ? payload.certificates : current.certificates,
+      resumes: payload.resumes !== undefined ? payload.resumes : current.resumes,
+    };
+
+    const updated = await candidatesRepository.upsertProfileDetails(userId, {
+      name: payload.name,
+      phone: payload.phone,
+      location: payload.location,
+      linkedin_url: payload.linkedin,
+      github_url: payload.github,
+      portfolio_url: payload.portfolio,
+      summary: payload.summary,
+      profile_data: profileData,
+    });
+
+    return this._formatProfileDetails(updated);
+  }
 }
 
 module.exports = new CandidatesService();

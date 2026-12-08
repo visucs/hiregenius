@@ -133,6 +133,26 @@ class CandidatesController {
       return next(err);
     }
   }
+
+  async getProfileDetails(req, res, next) {
+    try {
+      const userId = req.user.userId || req.user.id;
+      const result = await candidatesService.getProfileDetails(userId);
+      return ApiResponse.success(res, result, 'Candidate profile details retrieved successfully', 200);
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  async updateProfileDetails(req, res, next) {
+    try {
+      const userId = req.user.userId || req.user.id;
+      const result = await candidatesService.updateProfileDetails(userId, req.body);
+      return ApiResponse.success(res, result, 'Candidate profile details updated successfully', 200);
+    } catch (err) {
+      return next(err);
+    }
+  }
 }
 
 module.exports = new CandidatesController();

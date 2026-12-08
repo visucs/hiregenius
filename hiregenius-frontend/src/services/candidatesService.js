@@ -103,6 +103,25 @@ export const candidatesService = {
     });
     return res.data;
   },
+
+  /**
+   * Get candidate's editable About & Profile details
+   * GET /api/candidates/me/profile
+   */
+  getProfileDetails: async () => {
+    const res = await api.get('/candidates/me/profile');
+    return res.data;
+  },
+
+  /**
+   * Update candidate's editable About & Profile details
+   * PUT /api/candidates/me/profile
+   * @param {object} payload
+   */
+  updateProfileDetails: async (payload) => {
+    const res = await api.put('/candidates/me/profile', payload);
+    return res.data;
+  },
 };
 
 export default candidatesService;

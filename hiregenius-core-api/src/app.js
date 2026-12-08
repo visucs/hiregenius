@@ -15,6 +15,7 @@ const aiConfigRouter = require('./modules/admin/aiConfig/aiConfig.routes');
 const atsRouter = require('./modules/ats/ats.routes');
 const aiInterviewsRouter = require('./modules/aiInterviews/aiInterviews.routes');
 const rankingsRouter = require('./modules/rankings/rankings.routes');
+const profilesRouter = require('./modules/profiles/profiles.routes');
 const maintenanceMode = require('./middleware/maintenanceMode');
 const errorHandler = require('./middleware/errorHandler');
 const db = require('./config/db');
@@ -47,7 +48,7 @@ app.use(
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Step-Up-Token'],
   })
 );
 app.use(express.json());
@@ -121,6 +122,7 @@ app.use('/api/notifications', notificationsRouter);
 app.use('/api/recruiters', recruiterPreferencesRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/ats', atsRouter);
+app.use('/api/profiles', profilesRouter);
 app.use('/api/admin/settings', settingsRouter);
 app.use('/api/admin/health', adminHealthRouter);
 app.use('/api/admin/users', adminUsersRouter);

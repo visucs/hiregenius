@@ -5,6 +5,7 @@ import {
   History,
   RefreshCw,
   ExternalLink,
+  ArrowRight,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import atsService from '../../services/atsService';

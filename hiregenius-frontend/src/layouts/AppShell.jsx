@@ -423,18 +423,18 @@ const CandidateTopbar = ({ onMenuToggle }) => {
 
   const handleLogout = () => { dispatch(logout()); navigate('/'); };
 
-  /* ── Theme tokens matching the dark olive sidebar ── */
+  /* ── Theme tokens matching the website's light/dark theme ── */
   const TB = {
-    bg:         'rgba(14,24,4,0.97)',
-    border:     'rgba(107,138,58,0.18)',
-    inputBg:    'rgba(255,255,255,0.05)',
-    inputBorder:'rgba(107,138,58,0.22)',
-    iconBg:     'rgba(255,255,255,0.06)',
-    iconBorder: 'rgba(107,138,58,0.20)',
-    textPri:    '#e8f5d4',
-    textMuted:  'rgba(163,210,90,0.50)',
-    accent:     '#6B8A3A',
-    accentSoft: 'rgba(107,138,58,0.18)',
+    bg:         'var(--bg-surface)',
+    border:     'var(--border)',
+    inputBg:    'var(--card-row-bg)',
+    inputBorder:'var(--border)',
+    iconBg:     'var(--card-row-bg)',
+    iconBorder: 'var(--border)',
+    textPri:    'var(--text-primary)',
+    textMuted:  'var(--text-muted)',
+    accent:     'var(--secondary)',
+    accentSoft: 'var(--step-active-bg)',
   };
 
   const iconBtnStyle = {
@@ -470,168 +470,17 @@ const CandidateTopbar = ({ onMenuToggle }) => {
           boxShadow: '0 1px 0 rgba(107,138,58,0.10), 0 4px 24px rgba(0,0,0,0.30)',
         }}
       >
-        {/* ── Left: Hamburger + Search ── */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {/* Mobile hamburger button */}
-          <motion.button
-            whileTap={{ scale: 0.90 }}
-            onClick={onMenuToggle}
-            className="md:hidden flex items-center justify-center"
-            style={{
-              ...iconBtnStyle,
-              minWidth: 44,
-              minHeight: 44,
-              color: TB.textPri,
-            }}
-            aria-label="Open navigation menu"
-            id="cand-topbar-menu-toggle"
-          >
-            <Menu size={18} />
-          </motion.button>
+        {/* ── Left: Spacer (search & menu icon removed) ── */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} />
 
-          {/* Mobile Search Toggle */}
-          <motion.button
-            whileTap={{ scale: 0.90 }}
-            onClick={() => setMobileSearchOpen(v => !v)}
-            className="sm:hidden flex items-center justify-center"
-            style={{
-              ...iconBtnStyle,
-              minWidth: 38,
-              minHeight: 38,
-              color: mobileSearchOpen ? '#a3e635' : TB.textMuted,
-              borderColor: mobileSearchOpen ? TB.accent : TB.iconBorder,
-            }}
-            aria-label="Toggle search"
-            id="cand-topbar-mobile-search-toggle"
-          >
-            <Search size={16} />
-          </motion.button>
-
-          {/* Desktop Search */}
-          <div style={{ position: 'relative' }} className="hidden sm:block">
-            <motion.div
-              animate={{ opacity: searchFocus ? 1 : 0 }}
-              transition={{ duration: 0.18 }}
-              style={{ position: 'absolute', inset: -2, borderRadius: 14, background: 'linear-gradient(135deg, rgba(61,80,22,0.40), rgba(107,138,58,0.20))', pointerEvents: 'none', zIndex: 0 }}
-            />
-            <div style={{ position: 'relative', zIndex: 1 }}>
-              <motion.div animate={{ color: searchFocus ? '#6B8A3A' : TB.textMuted }} transition={{ duration: 0.15 }}
-                style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', display: 'flex' }}
-              ><Search size={14} /></motion.div>
-              <input placeholder="Search jobs, interviews…"
-                onFocus={() => setSearchFocus(true)} onBlur={() => setSearchFocus(false)}
-                id="cand-topbar-search"
-                style={{
-                  paddingLeft: 36, paddingRight: 72, height: 38, fontSize: 13, borderRadius: 12, width: 260,
-                  background: searchFocus ? 'rgba(255,255,255,0.08)' : TB.inputBg,
-                  border: `1px solid ${searchFocus ? 'rgba(107,138,58,0.55)' : TB.inputBorder}`,
-                  color: TB.textPri, outline: 'none', transition: 'all 0.18s ease',
-                  fontFamily: 'Inter, system-ui, sans-serif',
-                  boxShadow: searchFocus ? '0 0 0 3px rgba(61,80,22,0.25)' : 'none',
-                }}
-              />
-              <div style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', display: 'flex', alignItems: 'center', gap: 2, fontSize: 9, fontWeight: 800, color: TB.textMuted, background: 'rgba(255,255,255,0.06)', border: `1px solid ${TB.iconBorder}`, borderRadius: 6, padding: '2px 6px' }}>
-                <Command size={8} />K
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Right: Actions ── */}
+        {/* ── Right: Status only (Theme, Notifications, Profile moved to Sidebar) ── */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-
           {/* Pulsing Active pill */}
-          <div className="hidden md:flex" style={{ alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 999, background: 'rgba(52,211,153,0.10)', border: '1px solid rgba(52,211,153,0.20)', marginRight: 4 }}>
+          <div className="hidden md:flex" style={{ alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 999, background: 'rgba(52,211,153,0.10)', border: '1px solid rgba(52,211,153,0.20)' }}>
             <motion.div animate={{ scale: [1, 1.4, 1] }} transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
               style={{ width: 6, height: 6, borderRadius: '50%', background: '#34d399', boxShadow: '0 0 0 3px rgba(52,211,153,0.25)' }}
             />
             <span style={{ fontSize: 11, fontWeight: 700, color: '#34d399', letterSpacing: '0.04em' }}>Active</span>
-          </div>
-
-          {/* Theme toggle */}
-          <motion.button whileTap={{ scale: 0.88, rotate: 20 }} whileHover={{ scale: 1.06 }}
-            onClick={toggleTheme} id="cand-topbar-theme" aria-label="Toggle theme"
-            style={iconBtnStyle}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = TB.accent; e.currentTarget.style.color = TB.textPri; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = TB.iconBorder; e.currentTarget.style.color = TB.textMuted; }}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={theme} initial={{ rotate: -30, opacity: 0, scale: 0.7 }} animate={{ rotate: 0, opacity: 1, scale: 1 }} exit={{ rotate: 30, opacity: 0, scale: 0.7 }} transition={{ duration: 0.2 }}>
-                {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-              </motion.div>
-            </AnimatePresence>
-          </motion.button>
-
-          {/* Notifications Dropdown (Phase 4 Live) */}
-          <NotificationsDropdown />
-
-          <div style={{ width: 1, height: 24, background: 'rgba(107,138,58,0.20)', margin: '0 3px' }} />
-
-          {/* User chip */}
-          <div ref={userRef} style={{ position: 'relative' }}>
-            <motion.button whileTap={{ scale: 0.96 }} whileHover={{ scale: 1.02 }}
-              onClick={() => setShowUser(v => !v)}
-              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px 4px 4px', borderRadius: 13, background: showUser ? TB.accentSoft : TB.iconBg, border: `1px solid ${showUser ? TB.accent : TB.iconBorder}`, cursor: 'pointer', transition: 'all 0.14s' }}
-              onMouseEnter={e => { if (!showUser) e.currentTarget.style.borderColor = TB.accent; }}
-              onMouseLeave={e => { if (!showUser) e.currentTarget.style.borderColor = TB.iconBorder; }}
-              id="cand-topbar-user"
-            >
-              <div style={{ position: 'relative' }}>
-              <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'linear-gradient(135deg, #3D5016, #6B8A3A)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 12, fontWeight: 900, boxShadow: '0 2px 10px rgba(61,80,22,0.45)', letterSpacing: '-0.03em' }}>{initials}</div>
-                <div style={{ position: 'absolute', bottom: 0, right: 0, width: 9, height: 9, borderRadius: '50%', background: '#34d399', border: '1.5px solid rgba(14,24,4,0.97)', boxShadow: '0 0 0 2px rgba(52,211,153,0.25)' }} />
-              </div>
-              <div className="hidden md:block" style={{ textAlign: 'left' }}>
-              <p style={{ fontSize: 12, fontWeight: 800, color: TB.textPri, lineHeight: 1, maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', letterSpacing: '-0.01em' }}>{user?.name ?? 'Candidate'}</p>
-                <p style={{ fontSize: 10, color: TB.accent, marginTop: 2, fontWeight: 700 }}>Candidate</p>
-              </div>
-              <motion.div animate={{ rotate: showUser ? 180 : 0 }} transition={{ duration: 0.2 }} className="hidden md:flex">
-                <ChevronDown size={12} style={{ color: 'var(--text-muted)' }} />
-              </motion.div>
-            </motion.button>
-
-            <AnimatePresence>
-              {showUser && (
-                <motion.div
-                  initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }}
-                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                  className="cand-dropdown-responsive"
-                  style={{ position: 'absolute', right: 0, top: 'calc(100% + 10px)', width: 224, borderRadius: 18, zIndex: 100, background: '#0f1f05', border: '1px solid rgba(107,138,58,0.22)', boxShadow: '0 20px 60px rgba(0,0,0,0.55)', overflow: 'hidden' }}
-                >
-                  <div style={{ height: 3, background: 'linear-gradient(90deg, #3D5016, #6B8A3A, #a3e635)' }} />
-                  <div style={{ padding: '13px 13px 11px', background: 'linear-gradient(135deg, rgba(61,80,22,0.08), rgba(107,138,58,0.04))', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'linear-gradient(135deg, #3D5016, #6B8A3A)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 14, fontWeight: 900, flexShrink: 0, boxShadow: '0 3px 12px rgba(61,80,22,0.40)' }}>{initials}</div>
-                    <div style={{ minWidth: 0 }}>
-                      <p style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.name}</p>
-                      <p style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.email}</p>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#34d399', background: 'rgba(52,211,153,0.12)', border: '1px solid rgba(52,211,153,0.22)', padding: '2px 7px', borderRadius: 999, marginTop: 5 }}>● Active</span>
-                    </div>
-                  </div>
-                  <div style={{ padding: '6px' }}>
-                    <NavLink to="/candidate/settings" onClick={() => setShowUser(false)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 11px', borderRadius: 11, textDecoration: 'none', fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', transition: 'background 0.12s' }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'var(--card-row-bg)'}
-                      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                    >
-                      <div style={{ width: 28, height: 28, borderRadius: 8, background: 'var(--card-row-bg)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <Settings size={13} style={{ color: 'var(--text-secondary)' }} />
-                      </div>
-                      Settings
-                    </NavLink>
-                    <div style={{ height: 1, background: 'var(--border)', margin: '4px 0' }} />
-                    <button onClick={handleLogout} id="cand-topbar-logout"
-                      style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '10px 11px', borderRadius: 11, border: 'none', background: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 700, color: '#f87171', transition: 'background 0.12s' }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'rgba(248,113,113,0.08)'}
-                      onMouseLeave={e => e.currentTarget.style.background = 'none'}
-                    >
-                      <div style={{ width: 28, height: 28, borderRadius: 8, background: 'rgba(248,113,113,0.10)', border: '1px solid rgba(248,113,113,0.22)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <LogOut size={13} style={{ color: '#f87171' }} />
-                      </div>
-                      Sign out
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
         </div>
       </header>
@@ -705,6 +554,7 @@ const AppShell = () => {
           role="CANDIDATE"
           isOpen={sidebarOpen}
           isCollapsed={sidebarCollapsed}
+          onOpen={() => setSidebarOpen(true)}
           onClose={() => setSidebarOpen(false)}
           onToggleCollapse={() => setSidebarCollapsed(c => !c)}
         />

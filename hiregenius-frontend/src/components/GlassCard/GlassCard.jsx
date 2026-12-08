@@ -23,12 +23,12 @@ const GlassCard = ({
 }) => {
   const baseStyle = {
     background: 'var(--glass-bg)',
-    backdropFilter: 'blur(20px)',
-    WebkitBackdropFilter: 'blur(20px)',
+    backdropFilter: 'blur(24px) saturate(185%)',
+    WebkitBackdropFilter: 'blur(24px) saturate(185%)',
     border: '1px solid var(--glass-border)',
     borderRadius: 'var(--radius-card)',
     padding: '32px',
-    boxShadow: '0 4px 24px rgba(0,0,0,0.3)',
+    boxShadow: 'var(--card-float-shadow)',
     ...style,
   };
 

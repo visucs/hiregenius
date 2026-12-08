@@ -114,11 +114,32 @@ const updateCandidatePreferencesSchema = z.object({
   job_alerts_opt_in: z.boolean({ required_error: 'job_alerts_opt_in must be a boolean' }),
 });
 
+const updateCandidateProfileSchema = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
+  phone: z.string().trim().max(40).optional().or(z.literal('')),
+  location: z.string().trim().max(160).optional().or(z.literal('')),
+  linkedin: z.string().trim().max(500).optional().or(z.literal('')),
+  github: z.string().trim().max(500).optional().or(z.literal('')),
+  portfolio: z.string().trim().max(500).optional().or(z.literal('')),
+  summary: z.string().trim().max(1000).optional().or(z.literal('')),
+  skills: z.array(z.string().trim().min(1).max(60)).max(50).optional(),
+  languages: z.array(z.string().trim().min(1).max(60)).max(30).optional(),
+  hobbies: z.array(z.string().trim().min(1).max(60)).max(30).optional(),
+  resume_title: z.string().trim().max(120).optional().or(z.literal('')),
+  resume_design: z.record(z.string(), z.any()).optional(),
+  education: z.array(z.record(z.string(), z.any())).max(30).optional(),
+  projects: z.array(z.record(z.string(), z.any())).max(30).optional(),
+  experience: z.array(z.record(z.string(), z.any())).max(30).optional(),
+  certificates: z.array(z.record(z.string(), z.any())).max(30).optional(),
+  resumes: z.array(z.record(z.string(), z.any())).max(10).optional(),
+});
+
 module.exports = {
   candidateIdParamSchema,
   getAtsQuerySchema,
   optionalResumeUploadMiddleware,
   resumeUploadMiddleware,
   updateCandidatePreferencesSchema,
+  updateCandidateProfileSchema,
   validate,
 };

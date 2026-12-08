@@ -409,206 +409,100 @@ const AdminTopbar = ({ onMenuToggle }) => {
       `}</style>
       <header
         id="admin-topbar"
-        className="h-16 flex items-center justify-between px-3 sm:px-4 md:px-6"
+        className="flex items-center justify-between"
         style={{
-          background: 'rgba(10,10,28,0.92)',
+          minHeight: 64,
+          paddingTop: 12,
+          paddingBottom: 12,
+          paddingLeft: 'clamp(22px, 3vw, 34px)',
+          paddingRight: 'clamp(16px, 3vw, 32px)',
+          background: 'var(--bg-surface)',
           backdropFilter: 'blur(20px) saturate(180%)',
-          borderBottom: `1px solid ${ADMIN.border}`,
-          boxShadow: `0 1px 0 rgba(99,102,241,0.08)`,
+          borderBottom: '1px solid var(--border)',
         }}
       >
-        {/* Left — admin badge + search (with hamburger on mobile) */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Mobile menu button */}
-          <motion.button
-            whileTap={{ scale: 0.90 }}
-            onClick={onMenuToggle}
-            className="md:hidden flex items-center justify-center p-2 rounded-xl"
+        {/* Left — Responsive Admin Console header */}
+        <div className="flex items-center gap-3 min-w-0">
+          <div
             style={{
-              ...iconBtn,
-              minWidth: 44,
-              minHeight: 44,
+              width: 36,
+              height: 36,
+              borderRadius: 11,
+              flexShrink: 0,
+              background: 'linear-gradient(135deg, var(--gradient-start), var(--gradient-end))',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 2px 10px rgba(61,80,22,0.25)',
             }}
-            aria-label="Open navigation menu"
-            id="admin-topbar-menu-toggle"
           >
-            <Menu size={18} />
-          </motion.button>
-
-          {/* Mobile Search Toggle */}
-          <motion.button
-            whileTap={{ scale: 0.90 }}
-            onClick={() => setMobileSearchOpen(v => !v)}
-            className="sm:hidden flex items-center justify-center"
-            style={{
-              ...iconBtn,
-              minWidth: 38,
-              minHeight: 38,
-              color: mobileSearchOpen ? '#6366f1' : 'var(--text-secondary)',
-              borderColor: mobileSearchOpen ? '#6366f1' : 'var(--border)',
-            }}
-            aria-label="Toggle search"
-            id="admin-topbar-mobile-search-toggle"
-          >
-            <Search size={16} />
-          </motion.button>
-
-          {/* Admin Console badge */}
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: 7,
-            padding: '6px clamp(8px, 2vw, 12px)', borderRadius: 10,
-            background: 'rgba(99,102,241,0.10)', border: '1px solid rgba(99,102,241,0.22)',
-          }}>
-            <Shield size={13} style={{ color: '#6366f1', flexShrink: 0 }} />
-            <span className="hidden sm:inline" style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#6366f1' }}>
-              Admin Console
-            </span>
+            <Shield size={17} color="#fff" strokeWidth={2.2} />
           </div>
-
-          {/* Search */}
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }} className="hidden sm:flex">
-            <Search size={14} style={{ position: 'absolute', left: 12, color: 'var(--text-muted)', pointerEvents: 'none' }} />
-            <input
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              placeholder="Search users, settings…"
-              style={{
-                paddingLeft: 34, paddingRight: 14, paddingTop: 8, paddingBottom: 8,
-                fontSize: 13, borderRadius: 10, width: 210,
-                background: 'var(--card-row-bg)', border: '1px solid var(--border)',
-                color: 'var(--text-primary)', outline: 'none',
-                transition: 'border-color 0.15s, box-shadow 0.15s',
-                fontFamily: 'Inter, system-ui, sans-serif',
-              }}
-              onFocus={(e) => { e.target.style.borderColor = '#6366f1'; e.target.style.boxShadow = '0 0 0 3px rgba(99,102,241,0.10)'; }}
-              onBlur={(e)  => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none'; }}
-              id="admin-topbar-search"
-            />
+          <div className="min-w-0">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <h2
+                style={{
+                  fontSize: 'clamp(15px, 2vw, 18px)',
+                  fontWeight: 800,
+                  letterSpacing: '-0.02em',
+                  color: 'var(--text-primary)',
+                  margin: 0,
+                  lineHeight: 1.2,
+                }}
+              >
+                Admin Console
+              </h2>
+              <span
+                className="hidden sm:inline-flex"
+                style={{
+                  fontSize: 10,
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.07em',
+                  padding: '2px 8px',
+                  borderRadius: 999,
+                  background: 'var(--step-active-bg)',
+                  color: 'var(--primary)',
+                  border: '1px solid var(--border)',
+                }}
+              >
+                Control Center
+              </span>
+            </div>
+            <p
+              className="hidden sm:block"
+              style={{ fontSize: 11.5, color: 'var(--text-muted)', margin: '2px 0 0', lineHeight: 1.2 }}
+            >
+              Manage users, platform analytics, API keys &amp; system settings
+            </p>
           </div>
         </div>
 
-        {/* Right — actions */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {/* Theme toggle */}
-          <motion.button
-            whileTap={{ scale: 0.88 }}
-            onClick={toggleTheme}
-            style={iconBtn}
-            aria-label="Toggle theme"
-            id="admin-topbar-theme"
+        {/* Right — Live system status pill */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '5px 11px',
+              borderRadius: 999,
+              background: 'rgba(22,163,74,0.10)',
+              border: '1px solid rgba(22,163,74,0.24)',
+            }}
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={theme}
-                initial={{ rotate: -30, opacity: 0 }}
-                animate={{ rotate: 0,   opacity: 1 }}
-                exit={{  rotate: 30,  opacity: 0 }}
-                transition={{ duration: 0.18 }}
-              >
-                {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-              </motion.div>
-            </AnimatePresence>
-          </motion.button>
-
-          {/* Notifications Dropdown (Phase 4 Live) */}
-          <NotificationsDropdown />
-
-          {/* Divider */}
-          <div style={{ width: 1, height: 24, background: 'var(--border)', margin: '0 2px' }} />
-
-          {/* User avatar chip */}
-          <div style={{ position: 'relative' }} ref={userRef}>
-            <motion.button
-              whileTap={{ scale: 0.96 }}
-              onClick={() => setShowUserMenu((v) => !v)}
+            <span
               style={{
-                display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 12,
-                background: 'var(--card-row-bg)', border: '1px solid var(--border)',
-                cursor: 'pointer', transition: 'border-color 0.15s',
+                width: 7,
+                height: 7,
+                borderRadius: '50%',
+                background: '#16A34A',
+                boxShadow: '0 0 0 3px rgba(22,163,74,0.20)',
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'rgba(99,102,241,0.4)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border)'; }}
-              id="admin-topbar-user"
-            >
-              <div style={{
-                width: 28, height: 28, borderRadius: '50%', flexShrink: 0,
-                background: ADMIN.iconGrad,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: '#fff', fontSize: 11, fontWeight: 800,
-              }}>
-                {initials}
-              </div>
-              <span className="hidden md:block" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {user?.name ?? 'Admin'}
-              </span>
-              <ChevronDown
-                size={13}
-                className="hidden md:block"
-                style={{ color: 'var(--text-muted)', transform: showUserMenu ? 'rotate(180deg)' : 'rotate(0)', transition: 'transform 0.2s' }}
-              />
-            </motion.button>
-
-            <AnimatePresence>
-              {showUserMenu && (
-                <motion.div
-                  initial={{ opacity: 0, y: -8, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0,  scale: 1 }}
-                  exit={{   opacity: 0, y: -8, scale: 0.95 }}
-                  transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                  className="admin-dropdown-responsive"
-                  style={{
-                    position: 'absolute', right: 0, top: 'calc(100% + 8px)',
-                    width: 200, borderRadius: 14, zIndex: 100,
-                    background: 'var(--bg-elevated)', border: '1px solid var(--border)',
-                    boxShadow: '0 8px 32px rgba(0,0,0,0.12)', overflow: 'hidden', padding: 6,
-                  }}
-                >
-                  {/* User info */}
-                  <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border)', marginBottom: 6 }}>
-                    <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{user?.name || 'Administrator'}</p>
-                    <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 1 }}>{user?.email || 'admin@example.com'}</p>
-                  </div>
-                  {[
-                    { label: 'Profile',  to: '/admin/profile',  icon: UserCircle },
-                    { label: 'Settings', to: '/admin/settings', icon: Settings },
-                  ].map(({ label, to, icon: Icon }) => (
-                    <NavLink
-                      key={to}
-                      to={to}
-                      onClick={() => setShowUserMenu(false)}
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: 9,
-                        padding: '9px 12px', borderRadius: 10, textDecoration: 'none',
-                        fontSize: 13, fontWeight: 500, color: 'var(--text-primary)',
-                        transition: 'background 0.12s',
-                      }}
-                      onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--card-row-bg)'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
-                    >
-                      <Icon size={15} style={{ color: 'var(--text-secondary)' }} />
-                      {label}
-                    </NavLink>
-                  ))}
-                  <button
-                    onClick={handleLogout}
-                    style={{
-                      width: '100%', display: 'flex', alignItems: 'center', gap: 9,
-                      padding: '10px 12px', borderRadius: 10, border: 'none',
-                      background: 'none', cursor: 'pointer',
-                      fontSize: 13, fontWeight: 500, color: '#ef4444',
-                      borderTop: '1px solid var(--border)',
-                      transition: 'background 0.12s',
-                    }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(239,68,68,0.08)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.background = 'none'; }}
-                    id="admin-topbar-logout"
-                  >
-                    <LogOut size={15} />
-                    Sign out
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            />
+            <span style={{ fontSize: 11, fontWeight: 700, color: '#16A34A', letterSpacing: '0.03em' }}>
+              System Online
+            </span>
           </div>
         </div>
       </header>
@@ -679,6 +573,7 @@ const AdminShell = () => {
         role="ADMIN"
         isOpen={sidebarOpen}
         isCollapsed={sidebarCollapsed}
+        onOpen={() => setSidebarOpen(true)}
         onClose={() => setSidebarOpen(false)}
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
       />

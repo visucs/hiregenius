@@ -7,6 +7,7 @@ const {
   resumeUploadMiddleware,
   optionalResumeUploadMiddleware,
   getAtsQuerySchema,
+  updateCandidateProfileSchema,
   validate,
 } = require('./candidates.validation');
 const { atsRateLimiter } = require('../../middleware/rateLimiter');
@@ -48,6 +49,31 @@ router.get(
   verifyJwt,
   requireRole('CANDIDATE'),
   (req, res, next) => candidatesController.getMyProfile(req, res, next),
+);
+
+// GET /api/candidates/me/profile - Get candidate's editable About / Profile details
+router.get(
+  '/me/profile',
+  verifyJwt,
+  requireRole('CANDIDATE'),
+  (req, res, next) => candidatesController.getProfileDetails(req, res, next),
+);
+
+// PUT & PATCH /api/candidates/me/profile - Update candidate's About / Profile details
+router.put(
+  '/me/profile',
+  verifyJwt,
+  requireRole('CANDIDATE'),
+  validate(updateCandidateProfileSchema, 'body'),
+  (req, res, next) => candidatesController.updateProfileDetails(req, res, next),
+);
+
+router.patch(
+  '/me/profile',
+  verifyJwt,
+  requireRole('CANDIDATE'),
+  validate(updateCandidateProfileSchema, 'body'),
+  (req, res, next) => candidatesController.updateProfileDetails(req, res, next),
 );
 
 // GET /api/candidates/me/preferences - Get candidate notification preferences

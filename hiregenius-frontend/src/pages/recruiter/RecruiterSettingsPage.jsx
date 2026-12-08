@@ -2,12 +2,11 @@ import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
-  Sun, Moon, Bell, Mail, Smartphone, CalendarDays,
-  CheckCircle2, Settings, Palette,
+  Bell, Mail, Smartphone, CalendarDays,
+  CheckCircle2, Settings,
   Shield, Zap, FileSearch, Play, Users, ChevronRight,
   Sparkles,
 } from 'lucide-react';
-import useTheme from '../../hooks/useTheme';
 import recruiterPreferencesService from '../../services/recruiterPreferencesService';
 
 /* ─── Animated toggle ─────────────────────────────────────── */
@@ -91,7 +90,6 @@ const Section = ({ title, subtitle, icon: Icon, iconColor, stripe, children, del
    RECRUITER SETTINGS PAGE
 ════════════════════════════════════════════════════════════ */
 const RecruiterSettingsPage = () => {
-  const { theme, toggleTheme } = useTheme();
   const [saved, setSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [loadingPrefs, setLoadingPrefs] = useState(true);
@@ -167,59 +165,13 @@ const RecruiterSettingsPage = () => {
               </span>
             </div>
             <h1 style={{ fontSize: 'clamp(22px, 4vw, 30px)', fontWeight: 900, color: '#fff', letterSpacing: '-0.04em', marginBottom: 6 }}>Settings</h1>
-            <p style={{ fontSize: 13, color: 'rgba(190,220,140,0.60)' }}>Manage your appearance, notifications, and workspace preferences</p>
+            <p style={{ fontSize: 13, color: 'rgba(190,220,140,0.60)' }}>Manage your notifications and workspace preferences</p>
           </motion.div>
         </div>
       </div>
 
       {/* ── Content ─────────────────────────────────────────── */}
       <div style={{ padding: 'clamp(16px, 3vw, 24px) clamp(12px, 3vw, 36px) 60px', display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 760, margin: '0 auto', boxSizing: 'border-box', width: '100%' }}>
-
-        {/* ── Appearance ─────────────────────────────────────── */}
-        <Section
-          title="Appearance"
-          subtitle="Choose your preferred color theme"
-          icon={Palette} iconColor="#a78bfa"
-          stripe="linear-gradient(90deg, #818cf8, #a78bfa, #c084fc)"
-          delay={0.06}
-        >
-          <div style={{ paddingTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 12 }}>
-            {[
-              { key: 'light', label: 'Light Mode', desc: 'Clean & bright', icon: Sun,  color: '#f59e0b', bg: 'rgba(245,158,11,0.08)', activeBg: 'rgba(245,158,11,0.13)', activeBorder: 'rgba(245,158,11,0.40)' },
-              { key: 'dark',  label: 'Dark Mode',  desc: 'Easy on eyes', icon: Moon, color: '#818cf8', bg: 'rgba(129,140,248,0.08)', activeBg: 'rgba(129,140,248,0.14)', activeBorder: 'rgba(129,140,248,0.40)' },
-            ].map(({ key, label, desc, icon: ThemeIcon, color, bg, activeBg, activeBorder }) => {
-              const active = theme === key;
-              return (
-                <motion.button
-                  key={key} whileTap={{ scale: 0.97 }}
-                  id={`settings-theme-${key}`}
-                  onClick={toggleTheme}
-                  style={{
-                    padding: '18px 20px', minHeight: 44, borderRadius: 16, border: `2px solid ${active ? activeBorder : 'var(--border)'}`,
-                    background: active ? activeBg : 'var(--card-row-bg)',
-                    cursor: 'pointer', textAlign: 'left', transition: 'all 0.18s ease',
-                    boxShadow: active ? `0 4px 20px ${color}22` : 'none',
-                    position: 'relative', overflow: 'hidden',
-                  }}
-                  onMouseEnter={e => { if (!active) { e.currentTarget.style.background = bg; e.currentTarget.style.borderColor = 'var(--border-hover)'; } }}
-                  onMouseLeave={e => { if (!active) { e.currentTarget.style.background = 'var(--card-row-bg)'; e.currentTarget.style.borderColor = 'var(--border)'; } }}
-                >
-                  {active && <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: `linear-gradient(90deg, ${color}00, ${color}, ${color}00)` }} />}
-                  <div style={{ width: 40, height: 40, borderRadius: 12, background: active ? `${color}22` : `${color}12`, border: `1px solid ${active ? `${color}38` : `${color}20`}`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
-                    <ThemeIcon size={20} style={{ color }} />
-                  </div>
-                  <p style={{ fontSize: 13, fontWeight: 800, color: active ? color : 'var(--text-primary)', marginBottom: 2 }}>{label}</p>
-                  <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>{desc}</p>
-                  {active && (
-                    <div style={{ position: 'absolute', top: 12, right: 12, width: 20, height: 20, borderRadius: '50%', background: color, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <CheckCircle2 size={12} color="#fff" />
-                    </div>
-                  )}
-                </motion.button>
-              );
-            })}
-          </div>
-        </Section>
 
         {/* ── Notifications (Real Core API GET/PATCH /api/recruiters/me/notification-preferences) ──────────────── */}
         <Section

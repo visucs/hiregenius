@@ -36,6 +36,7 @@ api.interceptors.request.use(
     // Route jobs, candidates, applications, interviews, notifications, analytics, and ats endpoints to Core API
     const isCoreRequest = config.url && (
       config.url.startsWith('/ats') || config.url.startsWith('ats') ||
+      config.url.startsWith('/profiles') || config.url.startsWith('profiles') ||
       config.url.startsWith('/jobs') || config.url.startsWith('jobs') ||
       config.url.startsWith('/candidates') || config.url.startsWith('candidates') ||
       config.url.startsWith('/applications') || config.url.startsWith('applications') ||
@@ -87,10 +88,17 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      store.dispatch(logout());
-      const isLoginRequest = error.config?.url?.includes('/auth/login');
-      if (!isLoginRequest && window.location.pathname !== '/login') {
-        window.location.href = '/login';
+      const reqUrl = error.config?.url || '';
+      const isNonSession401 =
+        reqUrl.includes('/auth/login') ||
+        reqUrl.includes('/admin/step-up') ||
+        reqUrl.includes('/admin/ai-config');
+
+      if (!isNonSession401) {
+        store.dispatch(logout());
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login';
+        }
       }
     }
     return Promise.reject(error);

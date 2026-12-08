@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 import logging
@@ -388,7 +389,7 @@ Generate exactly {target_count} structured interview questions following all gui
         ])
 
         chain = prompt | structured_llm
-        raw_output = await chain.ainvoke({})
+        raw_output = await asyncio.wait_for(chain.ainvoke({}), timeout=20.0)
 
         if not raw_output or not getattr(raw_output, "questions", None):
             raise ValueError("LLM returned empty question list")
