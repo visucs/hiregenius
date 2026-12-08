@@ -1,4 +1,7 @@
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const multer = require('multer');
 const jobsController = require('./jobs.controller');
 const verifyJwt = require('../../middleware/verifyJwt');
 const requireRole = require('../../middleware/requireRole');
@@ -13,6 +16,26 @@ const {
 } = require('./jobs.validation');
 const { atsRateLimiter } = require('../../middleware/rateLimiter');
 const { optionalResumeUploadMiddleware } = require('../candidates/candidates.validation');
+
+const jdUploadDir = path.resolve(process.cwd(), 'uploads', 'job-descriptions');
+fs.mkdirSync(jdUploadDir, { recursive: true });
+
+const jdPdfUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, jdUploadDir),
+    filename: (req, file, cb) => {
+      const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+      cb(null, `job-${req.params.id || 'new'}-${Date.now()}-${safeName}`);
+    },
+  }),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype === 'application/pdf' || file.originalname.toLowerCase().endsWith('.pdf')) {
+      return cb(null, true);
+    }
+    return cb(new Error('Only PDF files are allowed for job descriptions'));
+  },
+});
 
 const router = express.Router();
 
@@ -78,6 +101,32 @@ router.delete(
   requireRole('RECRUITER'),
   validate(jobIdParamSchema, 'params'),
   (req, res, next) => jobsController.deleteJob(req, res, next),
+);
+
+// POST /api/jobs/:id/description-pdf - Upload/replace job description PDF (Recruiter owner only)
+router.post(
+  '/:id/description-pdf',
+  verifyJwt,
+  requireRole('RECRUITER'),
+  validate(jobIdParamSchema, 'params'),
+  jdPdfUpload.single('pdf'),
+  (req, res, next) => jobsController.uploadDescriptionPdf(req, res, next),
+);
+
+// GET /api/jobs/:id/description-pdf - Download attached job description PDF
+router.get(
+  '/:id/description-pdf',
+  validate(jobIdParamSchema, 'params'),
+  (req, res, next) => jobsController.downloadDescriptionPdf(req, res, next),
+);
+
+// DELETE /api/jobs/:id/description-pdf - Remove attached job description PDF (Recruiter owner only)
+router.delete(
+  '/:id/description-pdf',
+  verifyJwt,
+  requireRole('RECRUITER'),
+  validate(jobIdParamSchema, 'params'),
+  (req, res, next) => jobsController.deleteDescriptionPdf(req, res, next),
 );
 
 

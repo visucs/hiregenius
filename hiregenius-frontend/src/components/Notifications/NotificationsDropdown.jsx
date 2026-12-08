@@ -184,20 +184,30 @@ const NotificationsDropdown = ({ align = 'right' }) => {
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.2 }}
             style={{
-              position: 'absolute',
-              ...(align === 'left' ? { left: 0 } : { right: 0 }),
-              top: 'calc(100% + 10px)',
-              width: 'clamp(320px, 90vw, 380px)',
-              maxHeight: '480px',
+              position: align === 'left' ? 'fixed' : 'absolute',
+              ...(align === 'left'
+                ? {
+                    left: 12,
+                    top: 108,
+                    width: 'min(360px, calc(100vw - 24px))',
+                    maxHeight: 'min(480px, calc(100vh - 130px))',
+                    zIndex: 9999,
+                  }
+                : {
+                    right: 0,
+                    top: 'calc(100% + 10px)',
+                    width: 'min(380px, calc(100vw - 24px))',
+                    maxHeight: '480px',
+                    zIndex: 100,
+                  }),
               background: 'var(--bg-elevated)',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
+              backdropFilter: 'blur(24px) saturate(185%)',
+              WebkitBackdropFilter: 'blur(24px) saturate(185%)',
               border: '1px solid var(--border)',
               borderRadius: 18,
               boxShadow: '0 16px 40px rgba(0,0,0,0.22), 0 0 0 1px rgba(255,255,255,0.05)',
               display: 'flex',
               flexDirection: 'column',
-              zIndex: 100,
               overflow: 'hidden',
             }}
           >

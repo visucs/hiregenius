@@ -12,7 +12,7 @@ class NotificationsRepository {
       created_at: db.fn.now(),
     };
 
-    const [id] = await db('notifications').insert(payload);
+    const id = await db.insertAndGetId(db('notifications'), payload);
     return this.findById(id);
   }
 

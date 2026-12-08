@@ -1,12 +1,13 @@
 # ==============================================================================
-# Production Profile Configuration (Clever Cloud MySQL)
+# Production Profile Configuration (Neon PostgreSQL)
 # Activate with: --spring.profiles.active=prod or SPRING_PROFILES_ACTIVE=prod
 # ==============================================================================
 spring:
   datasource:
-    url: ${PROD_DATASOURCE_URL:jdbc:mysql://bypmcpyebenomi3pdtis-mysql.services.clever-cloud.com:3306/bypmcpyebenomi3pdtis?useSSL=true&serverTimezone=UTC}
-    username: ${PROD_DATASOURCE_USERNAME:ujh47p04xlqsiqbc}
-    password: ${PROD_DATASOURCE_PASSWORD:KlztJEUdmkxx3A5yO62Q}
+    url: ${PROD_DATASOURCE_URL:jdbc:postgresql://ep-fragrant-scene-bd41oaur-pooler.c-8.us-east-2.aws.neon.tech/hiregenius?sslmode=require}
+    username: ${PROD_DATASOURCE_USERNAME:hiregenius_owner}
+    password: ${PROD_DATASOURCE_PASSWORD:npg_B1ZnPuCGSi9z}
+    driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 5
       minimum-idle: 1

@@ -8,12 +8,12 @@ spring:
     servlet:
       load-on-startup: 1
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/hiregenius?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
-    username: ${SPRING_DATASOURCE_USERNAME:root}
-    password: ${SPRING_DATASOURCE_PASSWORD:supersecret}
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://ep-fragrant-scene-bd41oaur-pooler.c-8.us-east-2.aws.neon.tech/hiregenius?sslmode=require}
+    username: ${SPRING_DATASOURCE_USERNAME:hiregenius_owner}
+    password: ${SPRING_DATASOURCE_PASSWORD:npg_B1ZnPuCGSi9z}
+    driver-class-name: org.postgresql.Driver
     hikari:
-      maximum-pool-size: 5
+      maximum-pool-size: 2
       minimum-idle: 1
       connection-timeout: 30000
       idle-timeout: 60000
@@ -24,7 +24,7 @@ spring:
       ddl-auto: validate
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
+        dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
     open-in-view: false
   flyway:

@@ -98,6 +98,11 @@ const aiInterviewsService = {
     return res.data;
   },
 
+  async updateMeetingLink(interviewId, meetingLink) {
+    const res = await api.patch(`/ai-interviews/${interviewId}/meeting-link`, { meetingLink });
+    return res.data;
+  },
+
   /**
    * Toggle release of feedback/scores to candidate
    */

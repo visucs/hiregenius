@@ -10,7 +10,7 @@ class ApplicationsRepository {
       updated_at: db.fn.now(),
     };
 
-    const [id] = await db('applications').insert(payload);
+    const id = await db.insertAndGetId(db('applications'), payload);
     return this.findById(id);
   }
 

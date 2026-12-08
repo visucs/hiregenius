@@ -22,10 +22,7 @@ class RankingsRepository {
    */
   async createSnapshot({ rankingData, itemsData }) {
     return await db.transaction(async (trx) => {
-      const inserted = await trx('job_rankings').insert(rankingData);
-      const rankingId = Array.isArray(inserted)
-        ? inserted[0]
-        : (typeof inserted === 'object' && inserted !== null ? inserted.id : inserted);
+      const rankingId = await db.insertAndGetId(trx('job_rankings'), rankingData);
 
       if (itemsData && itemsData.length > 0) {
         const preparedItems = itemsData.map((item) => ({

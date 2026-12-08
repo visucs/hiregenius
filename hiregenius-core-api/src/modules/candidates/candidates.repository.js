@@ -42,7 +42,7 @@ class CandidatesRepository {
       updated_at: db.fn.now(),
     };
 
-    const [id] = await db('candidates').insert(payload);
+    const id = await db.insertAndGetId(db('candidates'), payload);
     return this.findById(id);
   }
 

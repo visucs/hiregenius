@@ -241,7 +241,7 @@ const AdminPlatformAnalyticsPage = () => {
                     <BarChart3 size={11} /> Platform Analytics
                   </span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 600, color: '#4ade80', background: 'rgba(74,222,128,0.10)', padding: '4px 10px', borderRadius: 999, border: '1px solid rgba(74,222,128,0.22)' }}>
-                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Core API Live
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Live
                   </span>
                 </div>
                 <h1 style={{ fontSize: 'clamp(22px, 3.5vw, 30px)', fontWeight: 900, color: '#fff', letterSpacing: '-0.04em', marginBottom: 6 }}>
@@ -736,7 +736,7 @@ const AdminPlatformAnalyticsPage = () => {
                   AI Candidate Match & Resume Screening Analytics
                 </p>
                 <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', background: 'rgba(99,102,241,0.20)', color: '#a5b4fc', padding: '2px 8px', borderRadius: 999 }}>
-                  Phase 6 Architecture
+                  AI Engine Architecture
                 </span>
               </div>
               <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>

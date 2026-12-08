@@ -363,6 +363,36 @@ class AiInterviewsService {
   }
 
   /**
+   * Recruiter: Attach/sync a Google Meet URL to an AI interview and notify candidate
+   */
+  async updateMeetingLink(recruiterUserId, interviewId, meetingLink) {
+    const interview = await aiInterviewsRepository.findById(interviewId);
+    if (!interview) {
+      throw ApiError.notFound('AI interview not found');
+    }
+    if (Number(interview.created_by) !== Number(recruiterUserId)) {
+      throw ApiError.forbidden('You do not have permission to update this meeting link');
+    }
+
+    const cleanedLink = meetingLink ? String(meetingLink).trim() : null;
+    const updated = await aiInterviewsRepository.update(interviewId, {
+      meeting_link: cleanedLink,
+    });
+
+    if (cleanedLink && interview.candidate_user_id) {
+      await notificationsService.createNotification({
+        userId: interview.candidate_user_id,
+        type: 'INTERVIEW_SCHEDULED',
+        message: `Google Meet link added for your "${interview.job_title}" interview: ${cleanedLink}`,
+        relatedEntityType: 'AI_INTERVIEW',
+        relatedEntityId: interviewId,
+      });
+    }
+
+    return updated;
+  }
+
+  /**
    * Recruiter: Retry evaluation if failed
    */
   async retryEvaluation(recruiterUserId, interviewId) {

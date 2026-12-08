@@ -41,6 +41,7 @@ const ROLE_CONFIG = {
     quickAction: { label: 'New Resume Check', icon: ScanLine, type: 'resume-check' },
     menuItems: [
       { to: '/candidate/dashboard',    label: 'Dashboard',     icon: Home },
+      { to: '/candidate/jobs',         label: 'Browse Jobs',   icon: Briefcase },
       { to: '/candidate/analytics',    label: 'Analytics',     icon: BarChart3 },
       { to: '/candidate/applications', label: 'Applications',  icon: FileText },
       { to: '/candidate/interviews',   label: 'My Interviews', icon: MessageSquare },
@@ -385,7 +386,6 @@ const DashboardSidebar = ({
           height: '100%',
           background: 'transparent',
           color: palette.textPrimary,
-          overflow: 'hidden',
         }}
       >
         {/* ── 1. Brand Logo Header ─────────────────────────────── */}

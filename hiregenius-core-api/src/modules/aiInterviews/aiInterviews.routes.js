@@ -147,6 +147,14 @@ router.post(
   (req, res, next) => aiInterviewsController.reset(req, res, next)
 );
 
+router.patch(
+  '/:id/meeting-link',
+  verifyJwt,
+  requireRole('RECRUITER'),
+  validate(interviewIdParamSchema, 'params'),
+  (req, res, next) => aiInterviewsController.updateMeetingLink(req, res, next)
+);
+
 module.exports = router;
 module.exports.candidatesAiInterviewsRouter = candidatesAiInterviewsRouter;
 module.exports.jobsAiInterviewsRouter = jobsAiInterviewsRouter;

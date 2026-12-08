@@ -48,7 +48,7 @@ class AiInterviewsRepository {
       created_at: new Date(),
       updated_at: new Date(),
     });
-    const [id] = await query.insert(payload);
+    const id = await db.insertAndGetId(query, payload);
     return this.findById(id, trx);
   }
 
@@ -203,14 +203,17 @@ class AiInterviewsRepository {
         });
       return { ...existing, answer_text: answerText, char_count: charCount };
     } else {
-      const [id] = await (trx ? trx('ai_interview_answers') : db('ai_interview_answers')).insert({
-        interview_id: interviewId,
-        question_id: questionId,
-        answer_text: answerText,
-        char_count: charCount,
-        submitted_at: null,
-        updated_at: toSqlDatetime(new Date()),
-      });
+      const id = await db.insertAndGetId(
+        trx ? trx('ai_interview_answers') : db('ai_interview_answers'),
+        {
+          interview_id: interviewId,
+          question_id: questionId,
+          answer_text: answerText,
+          char_count: charCount,
+          submitted_at: null,
+          updated_at: toSqlDatetime(new Date()),
+        }
+      );
       return { id, interview_id: interviewId, question_id: questionId, answer_text: answerText, char_count: charCount };
     }
   }
@@ -263,7 +266,10 @@ class AiInterviewsRepository {
       return { ...existing, ...payload };
     } else {
       payload.created_at = toSqlDatetime(new Date());
-      const [id] = await (trx ? trx('ai_interview_evaluations') : db('ai_interview_evaluations')).insert(payload);
+      const id = await db.insertAndGetId(
+        trx ? trx('ai_interview_evaluations') : db('ai_interview_evaluations'),
+        payload
+      );
       return { id, ...payload };
     }
   }

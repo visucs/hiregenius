@@ -20,9 +20,10 @@ const env = {
   NODE_ENV: process.env.NODE_ENV || 'development',
   PORT: parseInt(process.env.PORT || '4000', 10),
   JWT_SIGNING_KEY: process.env.JWT_SIGNING_KEY,
+  DATABASE_URL: process.env.DATABASE_URL || '',
   DB_HOST: process.env.DB_HOST || 'localhost',
-  DB_PORT: parseInt(process.env.DB_PORT || '3306', 10),
-  DB_USER: process.env.DB_USER || 'root',
+  DB_PORT: parseInt(process.env.DB_PORT || '5432', 10),
+  DB_USER: process.env.DB_USER || 'postgres',
   DB_PASSWORD: process.env.DB_PASSWORD || 'supersecret',
   DB_NAME: process.env.DB_NAME || 'hiregenius',
   DB_SSL: process.env.DB_SSL === 'true',
@@ -62,7 +63,7 @@ if (!process.env.AI_ML_SERVICE_INTERNAL_KEY && env.NODE_ENV === 'production') {
   console.warn('[Core API] WARNING: AI_ML_SERVICE_INTERNAL_KEY not provided in environment. Using default internal key.');
 }
 
-if (env.NODE_ENV === 'production') {
+if (env.NODE_ENV === 'production' && !env.DATABASE_URL) {
   const missingDbVars = [];
   if (!process.env.DB_HOST) missingDbVars.push('DB_HOST');
   if (!process.env.DB_USER) missingDbVars.push('DB_USER');

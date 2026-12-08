@@ -1,22 +1,39 @@
 const db = require('../../config/db');
 
+function parseJsonField(val, fallback = null) {
+  if (val === null || val === undefined) return fallback;
+  if (typeof val === 'string') {
+    try {
+      return JSON.parse(val);
+    } catch {
+      return fallback;
+    }
+  }
+  return val;
+}
+
 function formatJob(row) {
   if (!row) return null;
 
-  let skills = row.skills;
-  if (typeof skills === 'string') {
-    try {
-      skills = JSON.parse(skills);
-    } catch {
-      skills = [];
-    }
-  }
-
   return {
     ...row,
-    skills,
+    skills: parseJsonField(row.skills, []),
+    eligibility: parseJsonField(row.eligibility, null),
+    hiring_process: parseJsonField(row.hiring_process, null),
+    more_details: parseJsonField(row.more_details, null),
     is_deleted: Boolean(row.is_deleted),
   };
+}
+
+function toJsonOrNull(val) {
+  if (val === undefined || val === null) return null;
+  return typeof val === 'string' ? val : JSON.stringify(val);
+}
+
+function toTimestampOrNull(val) {
+  if (!val) return null;
+  const d = new Date(val);
+  return Number.isNaN(d.getTime()) ? null : d;
 }
 
 class JobsRepository {
@@ -31,10 +48,23 @@ class JobsRepository {
       location: jobData.location || null,
       description: jobData.description,
       status: jobData.status || 'OPEN',
+      job_code: jobData.job_code || null,
+      job_type: jobData.job_type || null,
+      work_mode: jobData.work_mode || null,
+      shift: jobData.shift || null,
+      openings_count: jobData.openings_count || null,
+      application_deadline: toTimestampOrNull(jobData.application_deadline),
+      interview_date: jobData.interview_date || null,
+      interview_mode: jobData.interview_mode || null,
+      important_note: jobData.important_note || null,
+      about_company: jobData.about_company || null,
+      eligibility: toJsonOrNull(jobData.eligibility),
+      hiring_process: toJsonOrNull(jobData.hiring_process),
+      more_details: toJsonOrNull(jobData.more_details),
       is_deleted: false,
     };
 
-    const [id] = await db('jobs').insert(payload);
+    const id = await db.insertAndGetId(db('jobs'), payload);
     return this.findById(id);
   }
 
@@ -142,6 +172,21 @@ class JobsRepository {
     if (updateData.location !== undefined) payload.location = updateData.location;
     if (updateData.description !== undefined) payload.description = updateData.description;
     if (updateData.status !== undefined) payload.status = updateData.status;
+    if (updateData.job_code !== undefined) payload.job_code = updateData.job_code || null;
+    if (updateData.job_type !== undefined) payload.job_type = updateData.job_type || null;
+    if (updateData.work_mode !== undefined) payload.work_mode = updateData.work_mode || null;
+    if (updateData.shift !== undefined) payload.shift = updateData.shift || null;
+    if (updateData.openings_count !== undefined) payload.openings_count = updateData.openings_count || null;
+    if (updateData.application_deadline !== undefined) payload.application_deadline = toTimestampOrNull(updateData.application_deadline);
+    if (updateData.interview_date !== undefined) payload.interview_date = updateData.interview_date || null;
+    if (updateData.interview_mode !== undefined) payload.interview_mode = updateData.interview_mode || null;
+    if (updateData.important_note !== undefined) payload.important_note = updateData.important_note || null;
+    if (updateData.about_company !== undefined) payload.about_company = updateData.about_company || null;
+    if (updateData.eligibility !== undefined) payload.eligibility = toJsonOrNull(updateData.eligibility);
+    if (updateData.hiring_process !== undefined) payload.hiring_process = toJsonOrNull(updateData.hiring_process);
+    if (updateData.more_details !== undefined) payload.more_details = toJsonOrNull(updateData.more_details);
+    if (updateData.description_pdf_path !== undefined) payload.description_pdf_path = updateData.description_pdf_path;
+    if (updateData.description_pdf_name !== undefined) payload.description_pdf_name = updateData.description_pdf_name;
 
     await db('jobs').where('id', id).andWhere('is_deleted', false).update(payload);
     return this.findById(id);

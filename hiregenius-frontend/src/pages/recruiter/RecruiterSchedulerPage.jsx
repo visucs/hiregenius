@@ -399,7 +399,7 @@ const RecruiterSchedulerPage = () => {
                       display: 'inline-block',
                     }}
                   />{' '}
-                  Phase 4 Live
+                  Active
                 </span>
               </div>
 

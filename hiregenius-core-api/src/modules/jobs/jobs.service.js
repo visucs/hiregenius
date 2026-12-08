@@ -245,6 +245,45 @@ class JobsService {
   }
 
   /**
+   * Attach or replace a Job Description PDF for a recruiter's job.
+   */
+  async attachDescriptionPdf(id, recruiterId, file) {
+    if (!file) {
+      throw ApiError.badRequest('PDF file is required');
+    }
+    const existingJob = await jobsRepository.findById(id);
+    if (!existingJob) {
+      throw ApiError.notFound('Job not found');
+    }
+    if (Number(existingJob.recruiter_id) !== Number(recruiterId)) {
+      throw ApiError.forbidden('Forbidden: You do not have permission to modify this job');
+    }
+
+    return jobsRepository.update(id, {
+      description_pdf_path: file.path,
+      description_pdf_name: file.originalname,
+    });
+  }
+
+  /**
+   * Remove attached Job Description PDF for a recruiter's job.
+   */
+  async removeDescriptionPdf(id, recruiterId) {
+    const existingJob = await jobsRepository.findById(id);
+    if (!existingJob) {
+      throw ApiError.notFound('Job not found');
+    }
+    if (Number(existingJob.recruiter_id) !== Number(recruiterId)) {
+      throw ApiError.forbidden('Forbidden: You do not have permission to modify this job');
+    }
+
+    return jobsRepository.update(id, {
+      description_pdf_path: null,
+      description_pdf_name: null,
+    });
+  }
+
+  /**
    * Run job-specific ATS check for authenticated candidate against an open job.
    *
    * @param {number|string} userId

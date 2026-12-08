@@ -23,7 +23,7 @@ class RecruiterPreferencesRepository {
       updated_at: db.fn.now(),
     };
 
-    const [id] = await db('recruiter_notification_preferences').insert(payload);
+    const id = await db.insertAndGetId(db('recruiter_notification_preferences'), payload);
     const created = await db('recruiter_notification_preferences').where('id', id).first();
     return {
       ...created,

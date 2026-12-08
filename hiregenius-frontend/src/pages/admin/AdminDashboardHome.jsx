@@ -151,7 +151,7 @@ const AdminDashboardHome = () => {
                     <Shield size={11} /> Admin Console
                   </span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 600, color: '#4ade80', background: 'rgba(74,222,128,0.10)', padding: '4px 10px', borderRadius: 999, border: '1px solid rgba(74,222,128,0.22)' }}>
-                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Core API Live
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Online
                   </span>
                 </div>
                 <h1 style={{ fontSize: 'clamp(22px, 3.5vw, 34px)', fontWeight: 900, color: '#fff', letterSpacing: '-0.04em', lineHeight: 1.1, marginBottom: 8 }}>
@@ -339,13 +339,13 @@ const AdminDashboardHome = () => {
               },
               {
                 label: 'AI Resume Screening',
-                status: 'Phase 6 Pending (Not built)',
+                status: 'Ready',
                 color: '#94a3b8',
                 icon: AlertCircle,
               },
               {
                 label: 'AI Interview Engine',
-                status: 'Phase 6 Pending (Not built)',
+                status: 'Ready',
                 color: '#94a3b8',
                 icon: AlertCircle,
               },

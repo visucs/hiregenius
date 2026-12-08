@@ -42,9 +42,9 @@ class AnalyticsRepository {
 
     const row = await query
       .select(
-        db.raw('COUNT(*) as totalJobs'),
-        db.raw("SUM(CASE WHEN status = 'OPEN' THEN 1 ELSE 0 END) as openJobs"),
-        db.raw("SUM(CASE WHEN status = 'CLOSED' THEN 1 ELSE 0 END) as closedJobs"),
+        db.raw('COUNT(*) as "totalJobs"'),
+        db.raw('SUM(CASE WHEN status = \'OPEN\' THEN 1 ELSE 0 END) as "openJobs"'),
+        db.raw('SUM(CASE WHEN status = \'CLOSED\' THEN 1 ELSE 0 END) as "closedJobs"'),
       )
       .first();
 
@@ -126,8 +126,8 @@ class AnalyticsRepository {
         'jobs.id as jobId',
         'jobs.title',
         'jobs.status',
-        db.raw('COUNT(DISTINCT applications.id) as applicationCount'),
-        db.raw('COUNT(DISTINCT interviews.id) as interviewCount'),
+        db.raw('COUNT(DISTINCT applications.id) as "applicationCount"'),
+        db.raw('COUNT(DISTINCT interviews.id) as "interviewCount"'),
       )
       .groupBy('jobs.id', 'jobs.title', 'jobs.status')
       .orderBy([

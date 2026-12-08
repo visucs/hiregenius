@@ -326,7 +326,7 @@ const RecruiterCandidateRankingPage = () => {
                     border: '1px solid rgba(16, 185, 129, 0.3)',
                   }}
                 >
-                  <Trophy size={11} /> Phase 8 • RAG Candidate Ranking
+                  <Trophy size={11} /> RAG Candidate Ranking
                 </span>
                 <span
                   style={{

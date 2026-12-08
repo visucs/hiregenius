@@ -191,7 +191,7 @@ const RecruiterSettingsPage = () => {
               checked={prefs.notify_on_new_application}
               onChange={handleToggle('notify_on_new_application')}
               id="settings-notif-new-app"
-              badge={{ text: 'Live Core API', style: { color: '#34d399', background: 'rgba(52,211,153,0.12)', border: '1px solid rgba(52,211,153,0.25)' } }}
+              badge={{ text: 'Active', style: { color: '#34d399', background: 'rgba(52,211,153,0.12)', border: '1px solid rgba(52,211,153,0.25)' } }}
               disabled={loadingPrefs}
             />
 
@@ -204,7 +204,7 @@ const RecruiterSettingsPage = () => {
               checked={prefs.job_alert_dispatch_enabled}
               onChange={handleToggle('job_alert_dispatch_enabled')}
               id="settings-notif-job-alerts"
-              badge={{ text: 'Live Core API', style: { color: '#34d399', background: 'rgba(52,211,153,0.12)', border: '1px solid rgba(52,211,153,0.25)' } }}
+              badge={{ text: 'Active', style: { color: '#34d399', background: 'rgba(52,211,153,0.12)', border: '1px solid rgba(52,211,153,0.25)' } }}
               disabled={loadingPrefs}
             />
 
@@ -217,7 +217,7 @@ const RecruiterSettingsPage = () => {
               checked={false}
               onChange={() => {}}
               id="settings-notif-interview"
-              badge={{ text: 'Phase 7 · AI Evaluator', style: { color: '#a78bfa', background: 'rgba(167,139,250,0.10)', border: '1px solid rgba(167,139,250,0.22)' } }}
+              badge={{ text: 'AI Evaluator', style: { color: '#a78bfa', background: 'rgba(167,139,250,0.10)', border: '1px solid rgba(167,139,250,0.22)' } }}
               disabled
             />
 
@@ -230,7 +230,7 @@ const RecruiterSettingsPage = () => {
               checked={false}
               onChange={() => {}}
               id="settings-notif-screening"
-              badge={{ text: 'Phase 6 · Coming Soon', style: { color: '#f59e0b', background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.22)' } }}
+              badge={null}
               disabled
             />
 
@@ -243,7 +243,7 @@ const RecruiterSettingsPage = () => {
               checked={false}
               onChange={() => {}}
               id="settings-notif-digest"
-              badge={{ text: 'Coming Soon', style: { color: 'var(--text-muted)', background: 'rgba(255,255,255,0.06)', border: '1px solid var(--border)' } }}
+              badge={null}
               disabled
             />
 

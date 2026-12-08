@@ -10,6 +10,7 @@ from app.api.ats import router as ats_router
 from app.api.interview import router as interview_router
 from app.api.rag import router as rag_router
 from app.api.admin_config import router as admin_config_router
+from app.api.assessments import router as assessments_router
 from app.api.redaction import (
     LoggingRedactorFilter,
     sanitized_validation_exception_handler,
@@ -64,6 +65,7 @@ app.include_router(ats_router)
 app.include_router(interview_router)
 app.include_router(rag_router)
 app.include_router(admin_config_router)
+app.include_router(assessments_router)
 
 
 @app.get("/health")

@@ -17,7 +17,7 @@ async function startServer() {
   try {
     // Verify database connectivity
     await db.raw('SELECT 1+1 AS result');
-    console.log(`[Database] MySQL connected successfully at ${env.DB_HOST}:${env.DB_PORT}/${env.DB_NAME}`);
+    console.log(`[Database] PostgreSQL connected successfully (${env.DATABASE_URL ? 'via DATABASE_URL' : `${env.DB_HOST}:${env.DB_PORT}/${env.DB_NAME}`})`);
 
     // Auto-run pending migrations
     console.log('[Database] Checking Knex migrations...');

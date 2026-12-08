@@ -36,7 +36,7 @@ const StatusBadge = ({ status }) => {
 };
 
 /* ════════════════════════════════════════════════════════════
-   RECRUITER CANDIDATES PAGE — Phase 3 Live Integration
+   RECRUITER CANDIDATES PAGE — Active Integration
 ════════════════════════════════════════════════════════════ */
 const RecruiterCandidatesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -201,7 +201,7 @@ const RecruiterCandidatesPage = () => {
                 <Users size={11} /> Recruiter Portal
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 600, color: '#4ade80', background: 'rgba(74,222,128,0.10)', padding: '4px 10px', borderRadius: 999, border: '1px solid rgba(74,222,128,0.22)' }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Phase 3 Live
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Active
               </span>
             </div>
             <h1 style={{ fontSize: 'clamp(22px, 4vw, 30px)', fontWeight: 900, color: '#fff', letterSpacing: '-0.04em', marginBottom: 6 }}>
@@ -586,7 +586,7 @@ const RecruiterCandidatesPage = () => {
                       {/* Phase 4/5 roadmap notice */}
                       <div style={{ padding: '12px 14px', borderRadius: 12, background: 'rgba(107,138,58,0.08)', border: '1px solid rgba(107,138,58,0.20)', display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: 'var(--text-secondary)' }}>
                         <Clock size={14} style={{ color: 'var(--primary)', flexShrink: 0 }} />
-                        <span>AI Match scoring against this job role and AI Interview transcripts will appear in Phase 4/5.</span>
+                        <span>AI Match scoring against this job role and AI Interview transcripts will appear here.</span>
                       </div>
                     </>
                   )}

@@ -97,6 +97,20 @@ class AiInterviewsController {
     }
   }
 
+  async updateMeetingLink(req, res, next) {
+    try {
+      const recruiterId = req.user.userId || req.user.id;
+      const result = await aiInterviewsService.updateMeetingLink(
+        recruiterId,
+        req.params.id,
+        req.body?.meetingLink ?? req.body?.meeting_link ?? null
+      );
+      return ApiResponse.success(res, result, 'Google Meet link synced successfully');
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   // ==========================================
   // Candidate Handlers
   // ==========================================

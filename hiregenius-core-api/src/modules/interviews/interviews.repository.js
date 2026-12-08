@@ -12,7 +12,7 @@ class InterviewsRepository {
       updated_at: db.fn.now(),
     };
 
-    const [id] = await db('interviews').insert(payload);
+    const id = await db.insertAndGetId(db('interviews'), payload);
     return this.findById(id);
   }
 

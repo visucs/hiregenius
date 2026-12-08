@@ -83,6 +83,47 @@ class JobsController {
       return next(err);
     }
   }
+
+  async uploadDescriptionPdf(req, res, next) {
+    try {
+      const updated = await jobsService.attachDescriptionPdf(
+        req.params.id,
+        req.user.userId,
+        req.file,
+      );
+      return ApiResponse.success(res, updated, 'Job description PDF uploaded successfully');
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  async downloadDescriptionPdf(req, res, next) {
+    try {
+      const job = await jobsService.getJobById(req.params.id);
+      if (!job.description_pdf_path) {
+        return res.status(404).json({ status: 404, message: 'No description PDF attached to this job' });
+      }
+      const fs = require('fs');
+      const path = require('path');
+      const resolved = path.resolve(job.description_pdf_path);
+      if (!fs.existsSync(resolved)) {
+        return res.status(404).json({ status: 404, message: 'Description PDF file not found on server' });
+      }
+      const filename = job.description_pdf_name || `job-${job.id}-description.pdf`;
+      return res.download(resolved, filename);
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  async deleteDescriptionPdf(req, res, next) {
+    try {
+      const updated = await jobsService.removeDescriptionPdf(req.params.id, req.user.userId);
+      return ApiResponse.success(res, updated, 'Job description PDF removed successfully');
+    } catch (err) {
+      return next(err);
+    }
+  }
 }
 
 module.exports = new JobsController();

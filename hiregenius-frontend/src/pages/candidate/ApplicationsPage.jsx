@@ -160,7 +160,7 @@ const ApplicationsPage = () => {
                     <Briefcase size={11} /> My Career
                   </span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 600, color: '#4ade80', background: 'rgba(74,222,128,0.10)', padding: '4px 10px', borderRadius: 999, border: '1px solid rgba(74,222,128,0.22)' }}>
-                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Core API Live
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Active
                   </span>
                 </div>
                 <h1 style={{ fontSize: 30, fontWeight: 900, color: '#fff', letterSpacing: '-0.04em', marginBottom: 6 }}>Applications</h1>
@@ -389,7 +389,7 @@ const ApplicationsPage = () => {
 
                             <div style={{ marginTop: 14, padding: '10px 14px', borderRadius: 12, background: 'rgba(107,138,58,0.08)', border: '1px solid rgba(107,138,58,0.20)', display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: 'var(--text-secondary)' }}>
                               <Clock size={13} style={{ color: 'var(--primary)', flexShrink: 0 }} />
-                              <span>AI Resume scoring & interview evaluation modules will display scorecards here in Phase 4/5.</span>
+                              <span>AI Resume scoring &amp; interview evaluation scorecards will display here once evaluated.</span>
                             </div>
 
                             {app.status === 'INTERVIEW' && (

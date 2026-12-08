@@ -221,7 +221,7 @@ const RecruiterResumeScreeningPage = () => {
                   border: '1px solid rgba(74,222,128,0.22)',
                 }}
               >
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Phase 6 Active
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Active
               </span>
             </div>
             <h1

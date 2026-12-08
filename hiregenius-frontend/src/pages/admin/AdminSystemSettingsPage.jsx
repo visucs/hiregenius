@@ -193,7 +193,7 @@ const AdminSystemSettingsPage = () => {
                 <Settings size={11} /> System Settings
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 600, color: '#4ade80', background: 'rgba(74,222,128,0.10)', padding: '4px 10px', borderRadius: 999, border: '1px solid rgba(74,222,128,0.22)' }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Live Core API
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Active
               </span>
             </div>
             <h1 style={{ fontSize: 'clamp(22px, 3.5vw, 28px)', fontWeight: 900, color: '#fff', letterSpacing: '-0.04em', marginBottom: 6 }}>System Settings</h1>
@@ -263,24 +263,24 @@ const AdminSystemSettingsPage = () => {
           />
           <SettingRow
             label="AI Resume Screening"
-            desc="Toggle AI resume screening readiness. (Full ML screening pipeline pending Phase 6)."
+            desc="Toggle AI resume screening readiness."
             icon={Shield}
             iconColor="#818cf8"
             checked={config.aiResumeScreeningEnabled}
             onChange={set('aiResumeScreeningEnabled')}
             id="sysset-ai-screening"
-            badge="Phase 6"
+            badge={null}
             disabled={loading}
           />
           <SettingRow
             label="AI Interview Assistant"
-            desc="Toggle automated AI technical interview evaluator. (Full LLM engine pending Phase 6)."
+            desc="Toggle automated AI technical interview evaluator."
             icon={Zap}
             iconColor="#22d3ee"
             checked={config.aiInterviewEnabled}
             onChange={set('aiInterviewEnabled')}
             id="sysset-ai-interview"
-            badge="Phase 6"
+            badge={null}
             disabled={loading}
           />
           <div style={{ borderBottom: 'none' }}>

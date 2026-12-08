@@ -58,7 +58,7 @@ class AtsRepository {
   async createScan(scanData, trx = null) {
     const q = (trx || db)('ats_scans');
     const formattedCreatedAt = new Date().toISOString().slice(0, 19).replace('T', ' ');
-    const [id] = await q.insert({
+    const id = await db.insertAndGetId(q, {
       candidate_user_id: Number(scanData.candidate_user_id),
       triggered_by_user_id: Number(scanData.triggered_by_user_id),
       triggered_by_role: scanData.triggered_by_role,

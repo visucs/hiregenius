@@ -197,7 +197,7 @@ const InterviewsPage = () => {
                       display: 'inline-block',
                     }}
                   />{' '}
-                  Phase 4 Live
+                  Live
                 </span>
               </div>
 
@@ -270,7 +270,7 @@ const InterviewsPage = () => {
                 Scheduled Interviews are Live
               </p>
               <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                Recruiter interview dates, times, and Google Meet/Zoom links are synchronized in real-time. Automated AI voice evaluator rooms will launch in Phase 5.
+                Recruiter interview dates, times, and Google Meet/Zoom links are synchronized in real-time.
               </p>
             </div>
           </div>
@@ -504,7 +504,29 @@ const InterviewsPage = () => {
                       </div>
                     )}
 
-                    <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      {aiInt.meeting_link && (
+                        <a
+                          href={aiInt.meeting_link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '9px 16px',
+                            borderRadius: 10,
+                            background: 'linear-gradient(135deg, #3D5016, #6B8A3A)',
+                            color: '#fff',
+                            fontSize: 13,
+                            fontWeight: 700,
+                            textDecoration: 'none',
+                            boxShadow: '0 4px 12px rgba(61,80,22,0.35)',
+                          }}
+                        >
+                          <Video size={14} /> Join Google Meet <ExternalLink size={12} />
+                        </a>
+                      )}
                       {isActionable ? (
                         <Link
                           to={`/candidate/ai-interviews/${aiInt.id}/room`}

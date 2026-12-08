@@ -87,6 +87,25 @@ export const jobsService = {
     return res.data;
   },
 
+  uploadDescriptionPdf: async (jobId, file) => {
+    const formData = new FormData();
+    formData.append('pdf', file);
+    const res = await api.post(`/jobs/${jobId}/description-pdf`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+
+  deleteDescriptionPdf: async (jobId) => {
+    const res = await api.delete(`/jobs/${jobId}/description-pdf`);
+    return res.data;
+  },
+
+  getDescriptionPdfUrl: (jobId) => {
+    const base = (api.defaults.baseURL || '').replace(/\/+$/, '');
+    return `${base}/jobs/${jobId}/description-pdf`;
+  },
+
   /**
    * Run job-specific ATS check for open job (Candidate only)
    * POST /api/jobs/:jobId/ats-check

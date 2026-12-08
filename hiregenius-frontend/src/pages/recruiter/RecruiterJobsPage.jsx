@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,11 +9,12 @@ import {
   Briefcase, Plus, X, Edit2, Lock, Eye, Trash2,
   Calendar, MapPin, PlusCircle, AlertCircle, ChevronRight,
   TrendingUp, Search, CheckCircle2, ArrowUpRight, RefreshCw,
-  DollarSign, Award, Unlock, FileText, Check, Users,
+  DollarSign, Award, Unlock, FileText, Check, Users, Bot,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { selectUser } from '../../features/auth/authSlice';
 import jobsService from '../../services/jobsService';
+import JobDetailModal from '../../components/recruiter/JobDetailModal';
 
 /* ─── Zod validation schema for Job form ──────────────────── */
 const jobSchema = z.object({
@@ -104,6 +105,7 @@ const IS = { width: '100%', minHeight: 44, padding: '10px 14px', borderRadius: 1
 ════════════════════════════════════════════════════════════ */
 const RecruiterJobsPage = () => {
   const loggedInUser = useSelector(selectUser);
+  const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
@@ -158,32 +160,14 @@ const RecruiterJobsPage = () => {
     fetchMyJobs();
   }, [fetchMyJobs]);
 
-  // Open Post New Job modal
+  // Navigate to full-page Post New Job
   const handleOpenCreate = () => {
-    setEditingJob(null);
-    reset({
-      title: '',
-      company: loggedInUser?.company || '',
-      location: '',
-      salary: '',
-      experience: '',
-      description: '',
-      skills: [],
-    });
-    setShowFormModal(true);
+    navigate('/recruiter/jobs/new');
   };
 
-  // Open Edit Job modal with pre-populated values
+  // Navigate to full-page Edit Job
   const handleOpenEdit = (job) => {
-    setEditingJob(job);
-    setValue('title', job.title);
-    setValue('company', job.company);
-    setValue('location', job.location || '');
-    setValue('salary', job.salary || '');
-    setValue('experience', job.experience || '');
-    setValue('description', job.description);
-    setValue('skills', Array.isArray(job.skills) ? job.skills : []);
-    setShowFormModal(true);
+    navigate(`/recruiter/jobs/${job.id}/edit`);
   };
 
   // Open View Details drawer (fetches fresh details via GET /api/jobs/:id)
@@ -301,7 +285,7 @@ const RecruiterJobsPage = () => {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.09em', color: 'rgba(107,138,58,0.95)', background: 'rgba(107,138,58,0.14)', padding: '4px 12px', borderRadius: 999, border: '1px solid rgba(107,138,58,0.28)' }}>
-                    <Briefcase size={11} /> Real Jobs • Core API
+                    <Briefcase size={11} /> Active Job Postings
                   </span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 600, color: '#4ade80', background: 'rgba(74,222,128,0.10)', padding: '4px 10px', borderRadius: 999, border: '1px solid rgba(74,222,128,0.22)' }}>
                     <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80' }} /> Live Database
@@ -389,7 +373,7 @@ const RecruiterJobsPage = () => {
         {loading ? (
           <div style={{ padding: '80px 24px', textAlign: 'center', borderRadius: 20, background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
             <div style={{ width: 36, height: 36, border: '3px solid rgba(107,138,58,0.20)', borderTopColor: 'var(--primary)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 16px' }} />
-            <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>Loading your jobs from Core API...</p>
+            <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>Loading your jobs...</p>
             <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Querying database at localhost:4000/api/jobs/mine</p>
           </div>
         ) : fetchError ? (
@@ -505,6 +489,17 @@ const RecruiterJobsPage = () => {
                       </Link>
 
                       {isOwner && (
+                        <Link
+                          to={`/recruiter/jobs/${job.id}/assessments`}
+                          id={`jobs-assessments-${job.id}`}
+                          title="AI Assessment Agent"
+                          style={{ minHeight: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, background: 'rgba(107,138,58,0.12)', color: 'var(--primary)', border: '1px solid rgba(107,138,58,0.28)', textDecoration: 'none', transition: 'all 0.15s' }}
+                        >
+                          <Bot size={13} /> Assessment
+                        </Link>
+                      )}
+
+                      {isOwner && (
                         <>
                           {/* Edit Job */}
                           <button
@@ -555,191 +550,13 @@ const RecruiterJobsPage = () => {
         )}
       </div>
 
-      {/* ── Post New / Edit Job Modal ──────────────────────── */}
-      <AnimatePresence>
-        {showFormModal && (
-          <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(8px)' }}
-              onClick={() => setShowFormModal(false)}
-            />
-            <motion.div initial={{ opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 24, scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-              style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(10px, 3vw, 20px)', pointerEvents: 'none' }}
-            >
-              <div style={{ width: '100%', maxWidth: 580, maxHeight: '90vh', overflowY: 'auto', borderRadius: 24, background: 'var(--bg-elevated)', border: '1px solid var(--border)', boxShadow: '0 32px 96px rgba(0,0,0,0.30)', pointerEvents: 'auto' }}>
-                <div style={{ height: 3, background: 'linear-gradient(90deg, #3D5016, #6B8A3A, #a3e635)', borderRadius: '24px 24px 0 0' }} />
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px clamp(16px, 4vw, 24px) 14px', borderBottom: '1px solid var(--border)', position: 'sticky', top: 0, background: 'var(--bg-elevated)', zIndex: 10, backdropFilter: 'blur(20px)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <div style={{ width: 36, height: 36, borderRadius: 11, background: 'rgba(107,138,58,0.14)', border: '1px solid rgba(107,138,58,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <Briefcase size={16} style={{ color: 'var(--primary)' }} />
-                    </div>
-                    <div>
-                      <p style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
-                        {editingJob ? 'Edit Job Posting' : 'Post New Job'}
-                      </p>
-                      <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                        {editingJob ? `Updating listing #${editingJob.id}` : 'Direct Core API Phase 2 integration'}
-                      </p>
-                    </div>
-                  </div>
-                  <button onClick={() => setShowFormModal(false)} id="jobs-form-close"
-                    style={{ width: 36, height: 36, minWidth: 36, borderRadius: 10, background: 'var(--card-row-bg)', border: '1px solid var(--border)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}
-                  ><X size={16} /></button>
-                </div>
-
-                <form onSubmit={handleSubmit(onSubmitForm)} style={{ padding: '18px clamp(16px, 4vw, 24px) 22px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-                  <Field label="Job Title *" error={errors.title?.message}>
-                    <input {...register('title')} id="jobs-form-title" placeholder="e.g. Senior Full Stack Engineer" style={IS} />
-                  </Field>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14 }}>
-                    <Field label="Company Name *" error={errors.company?.message}>
-                      <input {...register('company')} id="jobs-form-company" placeholder="e.g. Acme Tech" style={IS} />
-                    </Field>
-                    <Field label="Location *" error={errors.location?.message}>
-                      <input {...register('location')} id="jobs-form-location" placeholder="e.g. Bengaluru / Remote" style={IS} />
-                    </Field>
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14 }}>
-                    <Field label="Salary Range" error={errors.salary?.message}>
-                      <input {...register('salary')} id="jobs-form-salary" placeholder="e.g. ₹20,00,000 - ₹30,00,000" style={IS} />
-                    </Field>
-                    <Field label="Experience Required" error={errors.experience?.message}>
-                      <input {...register('experience')} id="jobs-form-exp" placeholder="e.g. 3-5 years" style={IS} />
-                    </Field>
-                  </div>
-
-                  <Field label="Required Skills *" error={errors.skills?.message}>
-                    <Controller control={control} name="skills" render={({ field }) => (
-                      <SkillTagInput value={field.value} onChange={field.onChange} />
-                    )} />
-                  </Field>
-
-                  <Field label="Job Description *" error={errors.description?.message}>
-                    <textarea {...register('description')} rows={4} id="jobs-form-desc" placeholder="Provide detailed role expectations, responsibilities, and qualifications…" style={{ ...IS, resize: 'vertical', lineHeight: 1.6 }} />
-                  </Field>
-
-                  <div style={{ display: 'flex', gap: 10, paddingTop: 4, flexWrap: 'wrap' }}>
-                    <button type="button" onClick={() => setShowFormModal(false)}
-                      style={{ flex: '1 1 120px', minHeight: 44, padding: '11px 0', borderRadius: 12, fontSize: 13, fontWeight: 700, background: 'var(--card-row-bg)', border: '1px solid var(--border)', color: 'var(--text-secondary)', cursor: 'pointer' }}
-                    >Cancel</button>
-                    <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }} type="submit" disabled={isSubmitting} id="jobs-form-submit"
-                      style={{ flex: '1 1 150px', minHeight: 44, padding: '11px 0', borderRadius: 12, fontSize: 13, fontWeight: 800, background: isSubmitting ? 'rgba(107,138,58,0.35)' : 'linear-gradient(135deg, #3D5016, #6B8A3A)', color: '#fff', border: 'none', cursor: isSubmitting ? 'not-allowed' : 'pointer', boxShadow: isSubmitting ? 'none' : '0 4px 18px rgba(61,80,22,0.40)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}
-                    >
-                      {isSubmitting ? (
-                        <><div style={{ width: 14, height: 14, border: '2px solid rgba(255,255,255,0.35)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />{editingJob ? 'Updating…' : 'Posting…'}</>
-                      ) : (
-                        <><CheckCircle2 size={14} />{editingJob ? 'Save Changes' : 'Post Job'}</>
-                      )}
-                    </motion.button>
-                  </div>
-                </form>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
-      {/* ── View Job Detail Modal ──────────────────────────── */}
-      <AnimatePresence>
-        {viewingJob && (
-          <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(8px)' }}
-              onClick={() => setViewingJob(null)}
-            />
-            <motion.div initial={{ opacity: 0, scale: 0.96, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 20 }}
-              style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(10px, 3vw, 20px)', pointerEvents: 'none' }}
-            >
-              <div style={{ width: '100%', maxWidth: 640, maxHeight: '90vh', overflowY: 'auto', borderRadius: 24, background: 'var(--bg-elevated)', border: '1px solid var(--border)', boxShadow: '0 32px 96px rgba(0,0,0,0.30)', pointerEvents: 'auto' }}>
-                <div style={{ height: 3, background: 'linear-gradient(90deg, #3D5016, #6B8A3A, #a3e635)', borderRadius: '24px 24px 0 0' }} />
-
-                <div style={{ padding: '22px 24px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}>Job #{viewingJob.id}</span>
-                      <StatusBadge status={viewingJob.status} />
-                    </div>
-                    <h2 style={{ fontSize: 20, fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: 4 }}>{viewingJob.title}</h2>
-                    <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>{viewingJob.company}</p>
-                  </div>
-                  <button onClick={() => setViewingJob(null)} style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--card-row-bg)', border: '1px solid var(--border)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
-                    <X size={16} />
-                  </button>
-                </div>
-
-                <div style={{ padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 20 }}>
-                  {/* Metadata tiles */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
-                    <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--card-row-bg)', border: '1px solid var(--border)' }}>
-                      <p style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 4 }}>Location</p>
-                      <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{viewingJob.location || 'Not specified'}</p>
-                    </div>
-                    <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--card-row-bg)', border: '1px solid var(--border)' }}>
-                      <p style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 4 }}>Salary</p>
-                      <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{viewingJob.salary || 'Negotiable'}</p>
-                    </div>
-                    <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--card-row-bg)', border: '1px solid var(--border)' }}>
-                      <p style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 4 }}>Experience</p>
-                      <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{viewingJob.experience || 'Not specified'}</p>
-                    </div>
-                  </div>
-
-                  {/* Skills */}
-                  <div>
-                    <p style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 8 }}>Required Skills</p>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                      {Array.isArray(viewingJob.skills) && viewingJob.skills.map(s => (
-                        <span key={s} style={{ fontSize: 12, fontWeight: 600, padding: '4px 12px', borderRadius: 999, background: 'rgba(107,138,58,0.12)', color: 'var(--primary)', border: '1px solid rgba(107,138,58,0.22)' }}>
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Description */}
-                  <div>
-                    <p style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 8 }}>Description</p>
-                    <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7, background: 'var(--card-row-bg)', padding: 16, borderRadius: 14, border: '1px solid var(--border)', whiteSpace: 'pre-wrap' }}>
-                      {viewingJob.description}
-                    </div>
-                  </div>
-
-                  {/* Timestamps */}
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px solid var(--border)' }}>
-                    <span>Posted: {new Date(viewingJob.created_at || Date.now()).toLocaleString()}</span>
-                    <span>Recruiter: {viewingJob.recruiter_name ? `${viewingJob.recruiter_name} (#${viewingJob.recruiter_id})` : `#${viewingJob.recruiter_id}`}</span>
-                  </div>
-                </div>
-
-                <div style={{ padding: '16px 24px', background: 'var(--card-row-bg)', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
-                  <button onClick={() => setViewingJob(null)} style={{ padding: '10px 18px', borderRadius: 11, fontSize: 13, fontWeight: 700, background: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text-primary)', cursor: 'pointer' }}>
-                    Close
-                  </button>
-                  <Link
-                    to={`/recruiter/candidates?jobId=${viewingJob.id}`}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '10px 18px', borderRadius: 11, fontSize: 13, fontWeight: 700, background: 'rgba(96,165,250,0.12)', color: '#60a5fa', border: '1px solid rgba(96,165,250,0.25)', textDecoration: 'none' }}
-                  >
-                    <Users size={13} /> View Applicants
-                  </Link>
-                  <button
-                    onClick={() => {
-                      const j = viewingJob;
-                      setViewingJob(null);
-                      handleOpenEdit(j);
-                    }}
-                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 18px', borderRadius: 11, fontSize: 13, fontWeight: 700, background: 'rgba(107,138,58,0.12)', color: 'var(--primary)', border: '1px solid rgba(107,138,58,0.25)', cursor: 'pointer' }}
-                  >
-                    <Edit2 size={13} /> Edit Job
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      {/* ── View Job Detail Modal (Rich Dynamic Sections) ──── */}
+      <JobDetailModal
+        viewingJob={viewingJob}
+        onClose={() => setViewingJob(null)}
+        onEdit={handleOpenEdit}
+        StatusBadge={StatusBadge}
+      />
 
       {/* ── Delete Confirmation Dialog ─────────────────────── */}
       <AnimatePresence>

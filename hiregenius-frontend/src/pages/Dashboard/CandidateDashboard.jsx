@@ -262,7 +262,7 @@ const CandidateDashboard = () => {
                   <Sparkles size={11} /> Candidate Portal
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 600, color: '#4ade80', background: 'rgba(74,222,128,0.10)', padding: '4px 10px', borderRadius: 999, border: '1px solid rgba(74,222,128,0.22)' }}>
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Phase 3 Live
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Active
                 </span>
               </div>
               <h1 style={{ fontSize: 'clamp(24px, 3.5vw, 36px)', fontWeight: 900, color: '#fff', letterSpacing: '-0.04em', lineHeight: 1.1, marginBottom: 8 }}>
@@ -398,13 +398,13 @@ const CandidateDashboard = () => {
                   <MessageSquare size={18} style={{ color: '#f59e0b' }} />
                 </div>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 10, fontWeight: 700, color: '#f59e0b', background: 'rgba(245,158,11,0.14)', padding: '3px 8px', borderRadius: 999, border: '1px solid rgba(245,158,11,0.22)' }}>
-                  <Clock size={10} /> Pending Phase 5
+                  <Clock size={10} /> Scheduled
                 </span>
               </div>
               <p style={{ fontSize: 36, fontWeight: 800, color: 'rgba(255,255,255,0.5)', letterSpacing: '-0.04em', lineHeight: 1, marginBottom: 6 }}>
                 —
               </p>
-              <p style={{ fontSize: 12, fontWeight: 500, color: 'rgba(180,215,130,0.60)' }}>AI Interviews (Phase 5)</p>
+              <p style={{ fontSize: 12, fontWeight: 500, color: 'rgba(180,215,130,0.60)' }}>AI Interviews</p>
             </motion.div>
           </div>
         </div>
@@ -425,7 +425,7 @@ const CandidateDashboard = () => {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
                 <div>
                   <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>Resume Document</p>
-                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>Core API Candidate Profile</p>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>Candidate Profile</p>
                 </div>
                 <span style={{
                   fontSize: 11, fontWeight: 700,
@@ -753,7 +753,7 @@ const CandidateDashboard = () => {
                     {candidateProfile?.resume_path ? 'Update Resume Document' : 'Upload Resume Document'}
                   </p>
                   <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                    Core API Candidate Profile · PDF or DOCX format (Max 5MB)
+                    Candidate Profile · PDF or DOCX format (Max 5MB)
                   </p>
                 </div>
               </div>
@@ -801,7 +801,7 @@ const CandidateDashboard = () => {
                   </p>
                   <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 16 }}>or click to browse — PDF or DOCX accepted (Max 5MB)</p>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--primary)', background: 'var(--pill-badge-bg)', padding: '5px 14px', borderRadius: 999, border: '1px solid var(--pill-badge-border)' }}>
-                    <Sparkles size={11} /> Core API + Phase 6 AI Entity Parsing
+                    <Sparkles size={11} /> AI Resume Parsing
                   </span>
                 </>
               )}
@@ -824,7 +824,7 @@ const CandidateDashboard = () => {
                 id="resume-analyse-btn"
               >
                 {uploadingResume ? (
-                  <><RefreshCw size={16} className="animate-spin" /> Uploading to Core API…</>
+                  <><RefreshCw size={16} className="animate-spin" /> Uploading…</>
                 ) : (
                   <><CheckCircle2 size={16} /> Save Resume to Profile <ArrowRight size={15} /></>
                 )}

@@ -36,6 +36,70 @@ const skillsSchema = z
     example: ['React', 'Node.js', 'MySQL'],
   });
 
+const eligibilitySchema = z
+  .object({
+    qualifications: z.array(z.string().trim().min(1)).optional().default([]),
+    passing_years: z.array(z.string().trim().min(1)).optional().default([]),
+    min_marks: z
+      .array(
+        z.object({
+          label: z.string().trim().min(1).max(80),
+          percentage: z.string().trim().min(1).max(30),
+        })
+      )
+      .optional()
+      .default([]),
+    min_employability_score: z.number().min(0).max(100).optional().nullable(),
+    backlogs_allowed: z.boolean().optional().nullable(),
+    education_gap_allowed: z.boolean().optional().nullable(),
+    relocation_required: z.boolean().optional().nullable(),
+    streams: z.array(z.string().trim().min(1)).optional().default([]),
+    gender_preference: z.string().trim().max(100).optional().nullable(),
+  })
+  .optional()
+  .nullable();
+
+const hiringStepSchema = z.object({
+  step: z.number().int().min(1).optional(),
+  title: z.string().trim().min(1).max(255),
+  description: z.string().trim().max(1000).optional().nullable(),
+});
+
+const moreDetailsSchema = z
+  .object({
+    service_agreement: z.string().trim().max(255).optional().nullable(),
+    blocking_period: z.string().trim().max(255).optional().nullable(),
+    deposit_required: z.string().trim().max(255).optional().nullable(),
+    certificate_submission: z.string().trim().max(255).optional().nullable(),
+    custom_fields: z
+      .array(
+        z.object({
+          label: z.string().trim().min(1).max(120),
+          value: z.string().trim().min(1).max(500),
+        })
+      )
+      .optional()
+      .default([]),
+  })
+  .optional()
+  .nullable();
+
+const dynamicJobFields = {
+  job_code: z.string().trim().max(64).optional().nullable(),
+  job_type: z.string().trim().max(64).optional().nullable(),
+  work_mode: z.string().trim().max(64).optional().nullable(),
+  shift: z.string().trim().max(64).optional().nullable(),
+  openings_count: z.string().trim().max(64).optional().nullable(),
+  application_deadline: z.string().trim().optional().nullable(),
+  interview_date: z.string().trim().max(120).optional().nullable(),
+  interview_mode: z.string().trim().max(64).optional().nullable(),
+  important_note: z.string().trim().optional().nullable(),
+  about_company: z.string().trim().optional().nullable(),
+  eligibility: eligibilitySchema,
+  hiring_process: z.array(hiringStepSchema).optional().nullable(),
+  more_details: moreDetailsSchema,
+};
+
 const createJobSchema = z
   .object({
     title: z.string().trim().min(3, 'Title must be at least 3 characters').max(255).openapi({
@@ -67,6 +131,7 @@ const createJobSchema = z
       description: 'Initial job listing status',
       example: 'OPEN',
     }),
+    ...dynamicJobFields,
   })
   .openapi('CreateJobInput');
 
@@ -101,6 +166,7 @@ const updateJobSchema = z
       description: 'Updated status',
       example: 'OPEN',
     }),
+    ...dynamicJobFields,
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided for update',

@@ -40,10 +40,14 @@ import CandidateProfilePage   from './pages/candidate/CandidateProfilePage';
 import ResumeBuilderPage      from './pages/candidate/ResumeBuilderPage';
 import CandidateAnalyticsPage from './pages/candidate/CandidateAnalyticsPage';
 import CandidateAIRoomPage    from './pages/candidate/CandidateAIRoomPage';
+import CandidateJobsPage      from './pages/candidate/CandidateJobsPage';
+import CandidateJobDetailPage from './pages/candidate/CandidateJobDetailPage';
 
 // ── Recruiter pages ───────────────────────────────────────────────
 import RecruiterDashboardHome        from './pages/recruiter/RecruiterDashboardHome';
 import RecruiterJobsPage             from './pages/recruiter/RecruiterJobsPage';
+import RecruiterJobFormPage          from './pages/recruiter/RecruiterJobFormPage';
+import RecruiterAssessmentPage       from './pages/recruiter/RecruiterAssessmentPage';
 import RecruiterCandidatesPage       from './pages/recruiter/RecruiterCandidatesPage';
 import RecruiterResumeScreeningPage  from './pages/recruiter/RecruiterResumeScreeningPage';
 import RecruiterAIInterviewPage      from './pages/recruiter/RecruiterAIInterviewPage';
@@ -171,6 +175,9 @@ const App = () => {
           <Route element={<RecruiterShell />}>
             <Route path="/recruiter/dashboard"        element={<RecruiterDashboardHome />} />
             <Route path="/recruiter/jobs"             element={<RecruiterJobsPage />} />
+            <Route path="/recruiter/jobs/new"         element={<RecruiterJobFormPage />} />
+            <Route path="/recruiter/jobs/:id/edit"    element={<RecruiterJobFormPage />} />
+            <Route path="/recruiter/jobs/:jobId/assessments" element={<RecruiterAssessmentPage />} />
             <Route path="/recruiter/candidates"       element={<RecruiterCandidatesPage />} />
             <Route path="/recruiter/resume-screening" element={<RecruiterResumeScreeningPage />} />
             <Route path="/recruiter/ai-interview"     element={<RecruiterAIInterviewPage />} />
@@ -199,6 +206,8 @@ const App = () => {
           <Route path="/candidate/ai-interviews/:id/room" element={<CandidateAIRoomPage />} />
           <Route element={<AppShell />}>
             <Route path="/candidate/dashboard"    element={<CandidateDashboard />} />
+            <Route path="/candidate/jobs"         element={<CandidateJobsPage />} />
+            <Route path="/candidate/jobs/:id"     element={<CandidateJobDetailPage />} />
             <Route path="/candidate/applications" element={<ApplicationsPage />} />
             <Route path="/candidate/interviews"   element={<InterviewsPage />} />
             <Route path="/candidate/resume-score" element={<ResumeScorePage />} />

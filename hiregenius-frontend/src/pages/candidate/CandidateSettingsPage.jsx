@@ -615,7 +615,7 @@ const CandidateSettingsPage = () => {
                     Automated Job Alerts
                   </p>
                   <span style={{ fontSize: 10, fontWeight: 700, color: '#34d399', background: 'rgba(52,211,153,0.12)', padding: '2px 8px', borderRadius: 999, border: '1px solid rgba(52,211,153,0.25)' }}>
-                    Live Core API
+                    Active
                   </span>
                 </div>
                 <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
@@ -692,7 +692,7 @@ const CandidateSettingsPage = () => {
                     AI Resume Parsing & Extraction Alerts
                   </p>
                   <span style={{ fontSize: 10, fontWeight: 700, color: '#34d399', background: 'rgba(52,211,153,0.12)', padding: '2px 8px', borderRadius: 999, border: '1px solid rgba(52,211,153,0.25)' }}>
-                    Phase 6 Live
+                    Active
                   </span>
                 </div>
                 <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.55 }}>

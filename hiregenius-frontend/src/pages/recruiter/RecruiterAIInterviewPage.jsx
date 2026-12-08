@@ -5,12 +5,14 @@ import {
   Play, Plus, RefreshCw, Briefcase, Users, Bot,
   Clock, CheckCircle2, AlertTriangle, AlertCircle,
   Eye, Edit3, Send, Sparkles, Shield, ChevronRight,
-  Filter, Check, X, ArrowUpRight, RotateCcw, ThumbsUp, ThumbsDown
+  Filter, Check, X, ArrowUpRight, RotateCcw, ThumbsUp, ThumbsDown, Video, FileCheck2
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import jobsService from '../../services/jobsService';
 import applicationsService from '../../services/applicationsService';
 import aiInterviewsService from '../../services/aiInterviewsService';
+import HubAssessmentPadSection from '../../components/recruiter/HubAssessmentPadSection';
+import HubVideoInterviewBanner from '../../components/recruiter/HubVideoInterviewBanner';
 
 const STATUS_PILLS = {
   DRAFT: { label: 'Draft', color: '#94a3b8', bg: 'rgba(148,163,184,0.12)' },
@@ -32,6 +34,7 @@ const RecruiterAIInterviewPage = () => {
   const navigate = useNavigate();
 
   // Navigation & Filter state
+  const [hubSection, setHubSection] = useState('ASSESSMENT'); // 'ASSESSMENT' | 'INTERVIEW'
   const [jobs, setJobs] = useState([]);
   const [selectedJobId, setSelectedJobId] = useState('');
   const [loadingJobs, setLoadingJobs] = useState(true);
@@ -396,7 +399,7 @@ const RecruiterAIInterviewPage = () => {
                   <Bot size={12} /> AI Assessment Engine
                 </span>
                 <span style={{ fontSize: 11, fontWeight: 600, color: '#4ade80', background: 'rgba(74,222,128,0.10)', padding: '4px 10px', borderRadius: 999, border: '1px solid rgba(74,222,128,0.22)' }}>
-                  Phase 7 Live
+                  Active
                 </span>
               </div>
               <h1 style={{ fontSize: 'clamp(22px, 4vw, 28px)', fontWeight: 900, color: '#fff', letterSpacing: '-0.03em', margin: '0 0 6px' }}>
@@ -434,6 +437,36 @@ const RecruiterAIInterviewPage = () => {
 
       {/* ── Main Workspace Content ───────────────────────────────────── */}
       <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(14px, 3vw, 36px) 60px' }}>
+        {/* Two-Section Hub Switcher: AI Assessment vs AI Interview (Video Call) */}
+        <div style={{ display: 'flex', gap: 10, marginBottom: 18, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            onClick={() => setHubSection('ASSESSMENT')}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 20px', borderRadius: 13, fontSize: 13, fontWeight: 800, cursor: 'pointer',
+              background: hubSection === 'ASSESSMENT' ? 'linear-gradient(135deg, #3D5016, #6B8A3A)' : 'var(--bg-elevated)',
+              color: hubSection === 'ASSESSMENT' ? '#fff' : 'var(--text-secondary)',
+              border: hubSection === 'ASSESSMENT' ? '1px solid rgba(163,230,53,0.35)' : '1px solid var(--border)',
+              boxShadow: hubSection === 'ASSESSMENT' ? '0 4px 16px rgba(61,80,22,0.38)' : 'none',
+            }}
+          >
+            <FileCheck2 size={15} /> AI Assessment (Question Pad & Testing)
+          </button>
+          <button
+            type="button"
+            onClick={() => setHubSection('INTERVIEW')}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 20px', borderRadius: 13, fontSize: 13, fontWeight: 800, cursor: 'pointer',
+              background: hubSection === 'INTERVIEW' ? 'linear-gradient(135deg, #3D5016, #6B8A3A)' : 'var(--bg-elevated)',
+              color: hubSection === 'INTERVIEW' ? '#fff' : 'var(--text-secondary)',
+              border: hubSection === 'INTERVIEW' ? '1px solid rgba(163,230,53,0.35)' : '1px solid var(--border)',
+              boxShadow: hubSection === 'INTERVIEW' ? '0 4px 16px rgba(61,80,22,0.38)' : 'none',
+            }}
+          >
+            <Video size={15} /> AI Interview (Video Call)
+          </button>
+        </div>
+
         {/* Job Selector & Controls Toolbar */}
         <div style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 16, padding: '14px 18px', marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 }}>
           {/* Job Dropdown */}
@@ -505,8 +538,20 @@ const RecruiterAIInterviewPage = () => {
           </div>
         </div>
 
-        {/* Assessments List Table */}
-        {loadingInterviews ? (
+        {hubSection === 'ASSESSMENT' ? (
+          <HubAssessmentPadSection
+            selectedJobId={selectedJobId}
+            selectedJob={jobs.find((j) => String(j.id) === String(selectedJobId))}
+          />
+        ) : (
+          <>
+            <HubVideoInterviewBanner
+              selectedJob={jobs.find((j) => String(j.id) === String(selectedJobId))}
+              interviews={interviews}
+              onSynced={fetchJobInterviews}
+            />
+            {/* Assessments List Table */}
+            {loadingInterviews ? (
           <div style={{ padding: 60, textAlign: 'center', background: 'var(--bg-elevated)', borderRadius: 16, border: '1px solid var(--border)' }}>
             <RefreshCw size={28} className="animate-spin text-emerald-400 mx-auto mb-3" />
             <p style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600 }}>Loading AI assessments for selected job…</p>
@@ -607,7 +652,28 @@ const RecruiterAIInterviewPage = () => {
                   )}
 
                   {/* Right Column: Actions */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    {item.meeting_link && (
+                      <a
+                        href={item.meeting_link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          padding: '8px 14px',
+                          borderRadius: 10,
+                          background: 'linear-gradient(135deg, #3D5016, #6B8A3A)',
+                          color: '#fff',
+                          fontSize: 12,
+                          fontWeight: 700,
+                          textDecoration: 'none',
+                        }}
+                      >
+                        <Video size={13} /> Join Google Meet
+                      </a>
+                    )}
                     {isDraft ? (
                       <button
                         onClick={() => openDraftReview(item.id)}
@@ -670,6 +736,8 @@ const RecruiterAIInterviewPage = () => {
               );
             })}
           </div>
+        )}
+          </>
         )}
       </div>
 
