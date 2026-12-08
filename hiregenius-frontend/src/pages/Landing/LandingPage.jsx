@@ -122,42 +122,6 @@ const LandingPage = () => {
       fontFamily: "'Inter', system-ui, sans-serif",
       transition: 'background-color 0.25s ease, color 0.25s ease',
     }}>
-      {/* ── Fixed Ambient Olive Glow Mesh (Z-Index 0, non-interactive, zero overflow) ── */}
-      <div style={{
-        position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0, overflow: 'hidden',
-      }} aria-hidden>
-        {/* Blob 1: Hero Ambient Glow */}
-        <div style={{
-          position: 'absolute', top: '-15%', left: '50%', transform: 'translateX(-50%)',
-          width: 'clamp(500px, 60vw, 850px)', height: 'clamp(350px, 45vw, 550px)',
-          borderRadius: '50%',
-          background: isDark
-            ? 'radial-gradient(circle, rgba(107,138,58,0.22) 0%, rgba(61,80,22,0.12) 50%, transparent 70%)'
-            : 'radial-gradient(circle, rgba(107,138,58,0.06) 0%, rgba(163,197,90,0.03) 50%, transparent 70%)',
-          filter: 'blur(140px)',
-        }} />
-        {/* Blob 2: Mid-page Glow */}
-        <div style={{
-          position: 'absolute', top: '38%', right: '-8%',
-          width: 'clamp(400px, 45vw, 650px)', height: 'clamp(400px, 45vw, 650px)',
-          borderRadius: '50%',
-          background: isDark
-            ? 'radial-gradient(circle, rgba(163,197,90,0.18) 0%, rgba(107,138,58,0.08) 50%, transparent 70%)'
-            : 'radial-gradient(circle, rgba(163,197,90,0.05) 0%, rgba(107,138,58,0.02) 50%, transparent 70%)',
-          filter: 'blur(130px)',
-        }} />
-        {/* Blob 3: Bottom Glow */}
-        <div style={{
-          position: 'absolute', bottom: '5%', left: '-8%',
-          width: 'clamp(450px, 50vw, 700px)', height: 'clamp(350px, 40vw, 500px)',
-          borderRadius: '50%',
-          background: isDark
-            ? 'radial-gradient(circle, rgba(61,80,22,0.24) 0%, rgba(107,138,58,0.10) 60%, transparent 75%)'
-            : 'radial-gradient(circle, rgba(61,80,22,0.05) 0%, rgba(107,138,58,0.02) 60%, transparent 75%)',
-          filter: 'blur(140px)',
-        }} />
-      </div>
-
       <LandingNavbar />
 
       {/* ══════════════════════════════════════════════════════
